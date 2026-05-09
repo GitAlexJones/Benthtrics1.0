@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benthtrics 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2421;
+    --paper:#f4ede0;
+    --paper-2:#ebe1cf;
+    --moss:#3d5a3d;
+    --moss-deep:#243826;
+    --water:#2c5a6b;
+    --water-deep:#163542;
+    --rust:#a4451a;
+    --gold:#b88a2a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Fraunces', Georgia, serif;
+    background:var(--paper);
+    color:var(--ink);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(61,90,61,.06), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(44,90,107,.07), transparent 45%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 72px}
+
+  /* HEADER WITH BUGS */
+  header.hero{
+    position:relative;
+    border-bottom:1px solid var(--ink);
+    padding:42px 0 28px;
+    margin-top:0;
+    overflow:hidden;
+  }
+  .hero-top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:28px;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:2;
+  }
+  .brand-line{
+    display:flex;align-items:baseline;gap:14px;
+    border-top:2px solid var(--ink);
+    padding-top:14px;
+  }
+  .version{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--moss-deep);
+    background:var(--ink);
+    color:var(--paper);
+    padding:3px 8px;
+    align-self:flex-end;
+    margin-bottom:8px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--moss-deep);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:800;
+    font-size:clamp(48px, 8vw, 92px);
+    line-height:.92;
+    margin:0;
+    letter-spacing:-.03em;
+  }
+  h1 em{font-style:italic;color:var(--moss);font-weight:500}
+  .sub{
+    max-width:380px;
+    font-size:14.5px;
+    line-height:1.55;
+    color:#3a3a36;
+    font-style:italic;
+  }
+
+  /* Bug field — absolute layer behind text */
+  .bug-field{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .bug{
+    position:absolute;
+    width:42px; height:42px;
+    opacity:.55;
+    transform-origin:center;
+    will-change:transform;
+  }
+  .bug svg{width:100%;height:100%;display:block;overflow:visible}
+
+  @keyframes crawl1 {
+    0%   {left:-6%;  top:18%; transform:rotate(8deg)}
+    25%  {left:30%;  top:22%; transform:rotate(-4deg)}
+    50%  {left:55%;  top:14%; transform:rotate(12deg)}
+    75%  {left:80%;  top:24%; transform:rotate(-8deg)}
+    100% {left:108%; top:18%; transform:rotate(8deg)}
+  }
+  @keyframes crawl2 {
+    0%   {left:108%; top:62%; transform:rotate(190deg)}
+    30%  {left:70%;  top:70%; transform:rotate(202deg)}
+    60%  {left:38%;  top:60%; transform:rotate(178deg)}
+    100% {left:-8%;  top:66%; transform:rotate(190deg)}
+  }
+  @keyframes crawl3 {
+    0%   {left:14%;  top:84%; transform:rotate(-6deg)}
+    33%  {left:42%;  top:78%; transform:rotate(6deg)}
+    66%  {left:68%;  top:88%; transform:rotate(-12deg)}
+    100% {left:106%; top:82%; transform:rotate(-6deg)}
+  }
+  @keyframes crawl4 {
+    0%   {left:-5%;  top:48%; transform:rotate(15deg)}
+    50%  {left:50%;  top:42%; transform:rotate(-10deg)}
+    100% {left:108%; top:50%; transform:rotate(15deg)}
+  }
+  @keyframes crawl5 {
+    0%   {left:104%; top:32%; transform:rotate(195deg)}
+    40%  {left:60%;  top:36%; transform:rotate(180deg)}
+    80%  {left:20%;  top:28%; transform:rotate(205deg)}
+    100% {left:-8%;  top:34%; transform:rotate(195deg)}
+  }
+  @keyframes wiggle {
+    0%,100%{filter:none}
+    50%{filter:none}
+  }
+  .b1{animation:crawl1 24s linear infinite}
+  .b2{animation:crawl2 30s linear infinite}
+  .b3{animation:crawl3 28s linear infinite}
+  .b4{animation:crawl4 36s linear infinite}
+  .b5{animation:crawl5 32s linear infinite}
+
+  /* Slow leg twitch via inner SVG groups */
+  @keyframes legs {
+    0%,100%{transform:scaleY(1)}
+    50%{transform:scaleY(.85)}
+  }
+  .legs{transform-origin:center;animation:legs 0.4s ease-in-out infinite}
+  @keyframes wings {
+    0%,100%{transform:rotate(-2deg)}
+    50%{transform:rotate(4deg)}
+  }
+  .wings-l{transform-origin:center right;animation:wings .6s ease-in-out infinite}
+  .wings-r{transform-origin:center left;animation:wings .6s ease-in-out infinite reverse}
+
+  /* LAYOUT */
+  .layout{
+    display:grid;
+    grid-template-columns:1.15fr 1fr;
+    gap:32px;
+    margin-top:32px;
+  }
+  @media (max-width:880px){.layout{grid-template-columns:1fr}}
+  .panel{
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    border-radius:2px;
+    padding:22px 22px 24px;
+    box-shadow:6px 6px 0 var(--ink);
+    position:relative;
+  }
+  .panel-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--moss-deep);
+    margin:0 0 4px;
+  }
+  .panel h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:26px;
+    margin:0 0 16px;
+    letter-spacing:-.01em;
+  }
+
+  /* Workspace header */
+  .workspace-head{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:14px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px dashed #00000033;
+  }
+  .sample-input{
+    flex:1;min-width:180px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    font-family:'Fraunces',serif;font-size:14px;font-style:italic;
+    padding:7px 10px;color:var(--ink);outline:none;
+  }
+  .sample-input:focus{background:#fff7e3}
+  .sample-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--moss-deep);
+  }
+  /* Dropdown for example data */
+  .preset-wrap{position:relative}
+  .preset-toggle{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    background:transparent;color:var(--ink);
+    border:1px solid var(--ink);
+    padding:8px 12px;cursor:pointer;
+    display:flex;align-items:center;gap:8px;
+    transition:all .15s;
+  }
+  .preset-toggle:hover{background:var(--ink);color:var(--paper)}
+  .preset-toggle .chev{font-size:9px}
+  .preset-menu{
+    position:absolute;top:calc(100% + 4px);right:0;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink);
+    z-index:20;min-width:240px;
+    display:none;
+  }
+  .preset-menu.open{display:block}
+  .preset-menu-head{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--moss-deep);
+    padding:8px 12px 4px;
+    border-bottom:1px dotted #00000033;
+  }
+  .preset-item{
+    display:block;width:100%;text-align:left;
+    background:transparent;border:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    padding:8px 12px;cursor:pointer;
+    color:var(--ink);
+    border-bottom:1px dotted #00000022;
+  }
+  .preset-item:last-child{border-bottom:none}
+  .preset-item:hover{background:var(--moss);color:var(--paper)}
+  .preset-item .meta{
+    display:block;font-style:italic;font-size:10px;color:#888;
+    text-transform:none;letter-spacing:0;margin-top:2px;font-family:'Fraunces',serif;
+  }
+  .preset-item:hover .meta{color:#cfd8c8}
+  /* Empty-state hint inside the table */
+  .empty-hint{
+    text-align:center;padding:36px 16px;color:#888;
+    font-style:italic;font-size:13.5px;
+  }
+  .empty-hint b{color:var(--moss-deep);font-style:normal}
+
+  /* Searchable taxon combobox */
+  .taxon-combo{position:relative;width:100%}
+  .taxon-combo input{
+    width:100%;border:none;background:transparent;font:inherit;
+    font-family:'Fraunces',serif;padding:8px 30px 8px 10px;color:var(--ink);outline:none;
+  }
+  .taxon-combo input:focus{background:#fff7e3}
+  .taxon-combo .caret{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    pointer-events:none;color:#888;font-size:9px;
+  }
+  .taxon-list{
+    position:absolute;top:calc(100% - 1px);left:-1px;right:-1px;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink);
+    max-height:280px;overflow-y:auto;
+    z-index:30;display:none;
+  }
+  .taxon-list.open{display:block}
+  .taxon-group{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--paper);background:var(--moss-deep);
+    padding:5px 10px;
+    position:sticky;top:0;
+  }
+  .taxon-group .ept-mark{color:var(--gold);margin-left:4px}
+  .taxon-opt{
+    display:block;width:100%;text-align:left;
+    background:transparent;border:none;
+    font-family:'Fraunces',serif;font-size:13px;
+    padding:6px 10px;cursor:pointer;color:var(--ink);
+    border-bottom:1px dotted #00000018;
+  }
+  .taxon-opt:hover, .taxon-opt.kbd-active{background:var(--moss);color:var(--paper)}
+  .taxon-opt .order-tag{
+    float:right;font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;color:#888;font-style:italic;
+    margin-left:8px;
+  }
+  .taxon-opt:hover .order-tag, .taxon-opt.kbd-active .order-tag{color:#cfd8c8}
+  .taxon-opt.custom{
+    background:var(--paper-2);
+    font-style:italic;color:var(--moss-deep);
+    border-top:1px solid var(--ink);
+  }
+  .taxon-opt.custom:hover{background:var(--rust);color:var(--paper)}
+  .taxon-empty{padding:14px;text-align:center;color:#999;font-style:italic;font-size:12px}
+
+  /* Table */
+  .tbl-wrap{
+    border:1px solid var(--ink);
+    background:var(--paper);
+  }
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{
+    position:sticky;top:0;
+    background:var(--ink);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-weight:400;
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    text-align:left;padding:8px 10px;
+  }
+  tbody td{padding:0;border-bottom:1px dotted #00000022}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td input, tbody td select{
+    width:100%;border:none;background:transparent;font:inherit;
+    font-family:'Fraunces',serif;padding:8px 10px;color:var(--ink);outline:none;
+  }
+  tbody td input:focus, tbody td select:focus{background:#fff7e3}
+  tbody td.num input{font-family:'JetBrains Mono',monospace;font-size:13px;text-align:right}
+  tbody td.ept{width:130px}
+  tbody td.qty{width:90px}
+  tbody td.del{width:36px;text-align:center}
+  .del-btn{background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;color:#888;font-size:14px;padding:6px}
+  .del-btn:hover{color:var(--rust)}
+  .row-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+  .btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);
+    border:1px solid var(--ink);
+    padding:9px 14px;cursor:pointer;
+    transition:all .15s;
+  }
+  .btn:hover{background:var(--moss);border-color:var(--moss)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .btn.gold:hover{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+
+  /* Metrics cards */
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .metric{
+    border:1px solid var(--ink);
+    padding:14px 12px 12px;
+    background:var(--paper);
+    position:relative;overflow:hidden;
+  }
+  .metric .lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--moss-deep);
+  }
+  .metric .val{
+    font-family:'Fraunces',serif;font-weight:800;
+    font-size:38px;line-height:1;margin-top:6px;letter-spacing:-.02em;
+  }
+  .metric .val sub{font-size:13px;font-weight:400;color:#666;margin-left:2px}
+  .metric .desc{font-size:11.5px;color:#555;font-style:italic;margin-top:4px;line-height:1.3}
+  .metric.s{border-top:4px solid var(--moss)}
+  .metric.ept{border-top:4px solid var(--rust)}
+  .metric.h{border-top:4px solid var(--water)}
+
+  .verdict{
+    background:var(--ink);color:var(--paper);
+    padding:14px 16px;margin-bottom:16px;
+    font-size:14px;line-height:1.5;
+    border-left:6px solid var(--gold);
+  }
+  .verdict strong{font-style:italic;color:var(--gold);font-weight:600}
+
+  /* Saved samples bar */
+  .saved-bar{
+    margin-top:18px;
+    padding:12px 14px;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    border-left:6px solid var(--moss);
+  }
+  .saved-bar-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    flex-wrap:wrap;gap:8px;margin-bottom:8px;
+  }
+  .saved-bar-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--moss-deep);
+  }
+  .saved-bar-count{
+    font-family:'Fraunces',serif;font-style:italic;font-size:13px;color:#666;
+  }
+  .saved-list{display:flex;flex-wrap:wrap;gap:6px}
+  .saved-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.04em;
+    background:var(--paper-2);color:var(--ink);
+    border:1px solid var(--ink);
+    padding:5px 8px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .saved-chip .x{
+    cursor:pointer;color:#888;font-weight:600;
+  }
+  .saved-chip .x:hover{color:var(--rust)}
+  .saved-empty{
+    font-style:italic;color:#888;font-size:12.5px;
+  }
+  /* Empty chart state */
+  .chart-empty{
+    text-align:center;padding:60px 20px;
+    color:#888;font-style:italic;font-size:14px;
+    line-height:1.5;
+  }
+  .chart-empty b{color:var(--moss-deep);font-style:normal}
+
+  /* REFERENCE SECTION */
+  .reference-section{
+    margin-top:36px;
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    padding:24px;
+  }
+  .ref-head{
+    border-bottom:1px solid var(--ink);
+    padding-bottom:12px;margin-bottom:18px;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    flex-wrap:wrap;gap:8px;
+  }
+  .ref-head h2{
+    font-family:'Fraunces',serif;font-weight:600;font-style:italic;
+    font-size:26px;margin:0;letter-spacing:-.01em;
+  }
+  .ref-tabs{display:flex;flex-wrap:wrap;gap:4px}
+  .ref-tab{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    background:transparent;color:var(--ink);
+    border:1px solid var(--ink);padding:6px 10px;cursor:pointer;
+  }
+  .ref-tab.active{background:var(--ink);color:var(--paper)}
+  .ref-pane{display:none}
+  .ref-pane.active{display:block}
+  .ref-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:16px;
+  }
+  .ref-card{
+    background:var(--paper);
+    border:1px solid var(--ink);
+    padding:16px 18px;
+    position:relative;
+  }
+  .ref-card.metric-card{border-top:4px solid var(--moss)}
+  .ref-card.metric-card.ept-card{border-top-color:var(--rust)}
+  .ref-card.metric-card.h-card{border-top-color:var(--water)}
+  .ref-card h3{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;
+    font-size:20px;margin:0 0 4px;letter-spacing:-.01em;
+  }
+  .ref-card .symbol{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--moss-deep);
+  }
+  .ref-card p{margin:8px 0;font-size:13.5px;line-height:1.55}
+  .ref-card .formula-box{
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:var(--ink);color:var(--paper);
+    padding:10px 14px;margin:10px 0;
+    text-align:center;letter-spacing:.02em;
+  }
+  .ref-card .where{
+    font-size:12.5px;color:#555;margin:6px 0 0;line-height:1.55;
+  }
+  .ref-card .where code{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;
+    background:var(--paper-2);padding:1px 4px;
+  }
+  .ref-card .example{
+    margin-top:12px;padding-top:10px;
+    border-top:1px dashed #00000033;
+  }
+  .ref-card .example-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--moss-deep);margin-bottom:6px;
+  }
+  .ref-card .example table{
+    width:100%;border-collapse:collapse;
+    font-size:11.5px;font-family:'JetBrains Mono',monospace;
+    margin:6px 0;
+  }
+  .ref-card .example table th{
+    background:var(--ink);color:var(--paper);
+    text-align:left;padding:4px 8px;font-weight:400;
+    letter-spacing:.08em;font-size:9.5px;text-transform:uppercase;
+  }
+  .ref-card .example table td{
+    padding:3px 8px;border-bottom:1px dotted #00000022;
+  }
+  .ref-card .example table tr.tot td{
+    background:var(--paper-2);font-weight:600;
+  }
+  .ref-card .answer{
+    background:var(--gold);color:var(--ink);
+    padding:6px 10px;margin-top:8px;display:inline-block;
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  }
+  /* Glossary */
+  .glossary dl{margin:0}
+  .glossary dt{
+    font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+    color:var(--ink);margin-top:14px;
+  }
+  .glossary dt:first-child{margin-top:0}
+  .glossary dt .label{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--moss-deep);
+    margin-left:8px;font-weight:400;
+  }
+  .glossary dt .label.ept{color:var(--rust)}
+  .glossary dd{
+    margin:3px 0 0;font-size:13.5px;line-height:1.55;color:#333;
+  }
+  .glossary dd em{color:var(--moss-deep);font-style:italic}
+  /* Interpretation table */
+  .interp-table{
+    width:100%;border-collapse:collapse;font-size:13px;
+    background:var(--paper);border:1px solid var(--ink);
+  }
+  .interp-table th{
+    background:var(--ink);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-weight:400;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    text-align:left;padding:8px 12px;
+  }
+  .interp-table td{padding:10px 12px;border-bottom:1px dotted #00000022;vertical-align:top}
+  .interp-table tr:last-child td{border-bottom:none}
+  .interp-table .zone{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:14px;
+  }
+  .interp-table .zone.healthy{color:var(--moss-deep)}
+  .interp-table .zone.moderate{color:var(--gold)}
+  .interp-table .zone.stressed{color:var(--rust)}
+  .interp-table code{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;
+    background:var(--paper-2);padding:1px 5px;
+  }
+
+  details.steps{border:1px solid var(--ink);background:var(--paper);margin-bottom:10px}
+  details.steps[open]{background:#fff8e8}
+  details.steps summary{
+    padding:10px 14px;cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    list-style:none;display:flex;justify-content:space-between;align-items:center;
+  }
+  details.steps summary::-webkit-details-marker{display:none}
+  details.steps summary::after{content:'+ expand';color:var(--moss-deep)}
+  details.steps[open] summary::after{content:'– collapse'}
+  .steps-body{padding:14px 16px 16px;font-size:13px;line-height:1.55;border-top:1px dashed #00000033}
+
+  .calc-row{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    background:var(--paper-2);padding:6px 10px;margin:4px 0;
+    border-left:2px solid var(--moss);overflow-x:auto;
+  }
+  .calc-row.tot{border-left-color:var(--rust);font-weight:600}
+  .formula{
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:var(--ink);color:var(--paper);
+    padding:8px 12px;margin:8px 0;display:inline-block;
+  }
+
+  /* Bar viz */
+  .bars{margin-top:14px}
+  .bar-row{
+    display:grid;grid-template-columns:80px 1fr 60px;gap:10px;
+    align-items:center;margin:3px 0;font-size:12px;
+  }
+  .bar-row .name{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bar-track{height:14px;background:var(--paper);border:1px solid #00000022;position:relative}
+  .bar-fill{height:100%;background:var(--moss);transition:width .4s}
+  .bar-fill.ept{background:var(--rust)}
+  .bar-row .pct{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-align:right;color:#555}
+
+  /* Step tabs */
+  .step-tabs{display:flex;gap:0;margin-bottom:10px;border-bottom:1px solid var(--ink)}
+  .step-tab{
+    flex:1;background:transparent;border:none;
+    border-bottom:3px solid transparent;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    padding:10px 6px;cursor:pointer;color:#666;transition:all .15s;
+  }
+  .step-tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+  .step-tab:hover{color:var(--ink)}
+  .tab-pane{display:none}
+  .tab-pane.active{display:block}
+
+  /* CHARTS SECTION */
+  .charts-section{
+    margin-top:36px;
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    padding:24px;
+  }
+  .charts-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:8px;
+  }
+  .charts-head h2{
+    font-family:'Fraunces',serif;font-weight:600;font-style:italic;
+    font-size:26px;margin:0;letter-spacing:-.01em;
+  }
+  .chart-tabs{display:flex;gap:4px}
+  .chart-tab{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    background:transparent;color:var(--ink);
+    border:1px solid var(--ink);padding:6px 10px;cursor:pointer;
+  }
+  .chart-tab.active{background:var(--ink);color:var(--paper)}
+  .chart-area{
+    background:var(--paper);
+    border:1px solid var(--ink);
+    padding:20px;
+    min-height:340px;
+  }
+  .chart-pane{display:none}
+  .chart-pane.active{display:block}
+  .chart-caption{
+    font-size:12px;color:#555;font-style:italic;
+    margin-top:10px;line-height:1.5;
+  }
+
+  /* Footer */
+  footer{
+    margin-top:48px;
+    border-top:2px solid var(--ink);
+    padding-top:18px;
+    font-size:12px;color:#5a5a55;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    align-items:center;
+  }
+  .ornament{font-family:'Fraunces',serif;font-style:italic;color:var(--moss);font-size:18px}
+
+  /* T&C MODAL */
+  .modal-bg{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(26,36,33,.78);
+    backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .modal-bg.hidden{display:none}
+  .modal{
+    background:var(--paper);
+    border:2px solid var(--ink);
+    box-shadow:8px 8px 0 var(--moss-deep);
+    max-width:640px;width:100%;max-height:88vh;
+    display:flex;flex-direction:column;
+  }
+  .modal-head{
+    padding:20px 24px 14px;
+    border-bottom:1px solid var(--ink);
+  }
+  .modal-head .eyebrow{margin-bottom:4px}
+  .modal-head h3{
+    font-family:'Fraunces',serif;font-weight:800;
+    font-size:32px;margin:0;letter-spacing:-.02em;
+  }
+  .modal-body{
+    padding:18px 24px;
+    overflow-y:auto;
+    font-size:13.5px;line-height:1.6;
+  }
+  .modal-body h4{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--moss-deep);
+    margin:14px 0 4px;
+  }
+  .modal-body p{margin:0 0 8px}
+  .modal-foot{
+    padding:14px 24px 18px;
+    border-top:1px solid var(--ink);
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    justify-content:space-between;
+    background:var(--paper-2);
+  }
+  .agree-line{display:flex;align-items:center;gap:8px;font-size:13px}
+  .agree-line input{width:16px;height:16px;cursor:pointer;accent-color:var(--moss)}
+
+  .tc-link{
+    background:none;border:none;color:var(--moss-deep);
+    text-decoration:underline;text-decoration-style:dotted;
+    cursor:pointer;font-family:inherit;font-size:inherit;font-style:italic;
+    padding:0;
+  }
+  .tc-link:hover{color:var(--rust)}
+</style>
+</head>
+<body>
+
+<!-- TERMS MODAL (hidden by default; opens via footer link) -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal" role="dialog" aria-labelledby="tcTitle" aria-modal="true">
+    <div class="modal-head">
+      <div class="eyebrow">Benthtrics 1.0 — Terms of Use</div>
+      <h3 id="tcTitle">Before you proceed.</h3>
+    </div>
+    <div class="modal-body" id="tcBody">
+      <p><em>Last updated: 2026. Please read carefully before using Benthtrics 1.0 ("the Application").</em></p>
+
+      <h4>1. Educational & Professional Use</h4>
+      <p>Benthtrics 1.0 is a calculator for benthic macroinvertebrate community metrics — taxa richness (S), percent EPT (%EPT), and the Shannon Diversity Index (H′). The Application is intended for use by students, instructors, biologists, and water-quality professionals as an educational and analytical aid. By proceeding, you confirm you are using it in one of these contexts.</p>
+
+      <h4>2. No Warranty</h4>
+      <p>The Application is provided "as is," without warranty of any kind, express or implied. The author makes no representations regarding the accuracy, completeness, fitness for a particular purpose, or non-infringement of any results produced by the Application. All calculations should be independently verified before being used in any formal report, regulatory submission, or peer-reviewed publication.</p>
+
+      <h4>3. User Responsibility for Data</h4>
+      <p>You are solely responsible for the accuracy and provenance of the data you enter, including taxonomic identifications, organism counts, and sample locations. Garbage in, garbage out: the metrics returned reflect only what you provide, and the Application performs no validation of taxonomic correctness. All data entered remains in your browser session and is not transmitted to or stored on any external server.</p>
+
+      <h4>4. Scientific Limitations</h4>
+      <p>Community metrics are summary statistics that simplify complex ecological communities. S, %EPT, and H′ are most meaningful when paired with consistent sampling protocols, comparable laboratory sorting methods, appropriate taxonomic resolution, and an understanding of regional reference conditions. The Application does not adjust for sampling effort, habitat type, or taxonomic-resolution differences between datasets. Users should consult relevant agency guidance (e.g., EPA, state DEQ, Puget Sound Stream Benthos protocols) when interpreting results.</p>
+
+      <h4>5. Citations & Attribution</h4>
+      <p>If results from Benthtrics 1.0 are used in coursework, reports, or publications, a citation to "Benthtrics 1.0, Michael Stocklin, 2026" is appreciated. The underlying metrics are standard in the literature and not original to this Application — Shannon (1948), Plafkin et al. (1989) for EPT-based bioassessment, and many others.</p>
+
+      <h4>6. Limitation of Liability</h4>
+      <p>In no event shall the author be liable for any direct, indirect, incidental, special, or consequential damages arising out of the use of, or inability to use, the Application. This includes but is not limited to damages from incorrect calculations, data loss, or decisions made on the basis of Application output.</p>
+
+      <h4>7. Acceptance</h4>
+      <p>Checking the box and clicking "Agree & Continue" indicates that you have read, understood, and accepted these terms. If you do not agree, please close this window.</p>
+    </div>
+    <div class="modal-foot">
+      <label class="agree-line">
+        <input type="checkbox" id="agreeBox">
+        I have read and agree to the Terms of Use.
+      </label>
+      <button class="btn gold" id="agreeBtn" disabled style="opacity:.5">Agree & Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<header class="hero">
+  <div class="bug-field" aria-hidden="true">
+    <!-- Mayfly -->
+    <div class="bug b1">
+      <svg viewBox="0 0 60 60">
+        <g class="wings-l"><ellipse cx="22" cy="22" rx="14" ry="6" fill="#3d5a3d" opacity=".4"/></g>
+        <g class="wings-r"><ellipse cx="38" cy="22" rx="14" ry="6" fill="#3d5a3d" opacity=".4"/></g>
+        <ellipse cx="30" cy="32" rx="4" ry="13" fill="#243826"/>
+        <circle cx="30" cy="20" r="3.5" fill="#1a2421"/>
+        <line x1="30" y1="44" x2="22" y2="58" stroke="#243826" stroke-width="1"/>
+        <line x1="30" y1="44" x2="30" y2="60" stroke="#243826" stroke-width="1"/>
+        <line x1="30" y1="44" x2="38" y2="58" stroke="#243826" stroke-width="1"/>
+        <g class="legs">
+          <line x1="28" y1="30" x2="18" y2="36" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="32" y1="30" x2="42" y2="36" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="28" y1="36" x2="20" y2="44" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="32" y1="36" x2="40" y2="44" stroke="#1a2421" stroke-width="1.2"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Stonefly -->
+    <div class="bug b2">
+      <svg viewBox="0 0 60 60">
+        <g class="wings-l"><ellipse cx="20" cy="28" rx="16" ry="5" fill="#2c5a6b" opacity=".45"/></g>
+        <g class="wings-r"><ellipse cx="40" cy="28" rx="16" ry="5" fill="#2c5a6b" opacity=".45"/></g>
+        <rect x="26" y="14" width="8" height="32" rx="3" fill="#163542"/>
+        <circle cx="30" cy="14" r="4" fill="#1a2421"/>
+        <line x1="27" y1="11" x2="22" y2="4" stroke="#1a2421" stroke-width="1"/>
+        <line x1="33" y1="11" x2="38" y2="4" stroke="#1a2421" stroke-width="1"/>
+        <line x1="28" y1="46" x2="24" y2="58" stroke="#163542" stroke-width="1"/>
+        <line x1="32" y1="46" x2="36" y2="58" stroke="#163542" stroke-width="1"/>
+        <g class="legs">
+          <line x1="26" y1="22" x2="14" y2="22" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="34" y1="22" x2="46" y2="22" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="26" y1="32" x2="14" y2="36" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="34" y1="32" x2="46" y2="36" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="26" y1="42" x2="16" y2="50" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="34" y1="42" x2="44" y2="50" stroke="#1a2421" stroke-width="1.2"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Caddisfly larva (in case) -->
+    <div class="bug b3">
+      <svg viewBox="0 0 60 60">
+        <ellipse cx="30" cy="32" rx="18" ry="9" fill="#8a6a2a"/>
+        <circle cx="14" cy="32" r="2" fill="#5a4515"/>
+        <circle cx="20" cy="26" r="2.5" fill="#5a4515"/>
+        <circle cx="28" cy="38" r="2" fill="#5a4515"/>
+        <circle cx="36" cy="26" r="2.2" fill="#5a4515"/>
+        <circle cx="42" cy="34" r="2" fill="#5a4515"/>
+        <ellipse cx="50" cy="32" rx="6" ry="3" fill="#a4451a"/>
+        <circle cx="52" cy="31" r="1.2" fill="#1a2421"/>
+        <g class="legs">
+          <line x1="48" y1="34" x2="44" y2="42" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="50" y1="34" x2="50" y2="44" stroke="#1a2421" stroke-width="1.2"/>
+          <line x1="46" y1="34" x2="38" y2="42" stroke="#1a2421" stroke-width="1.2"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Beetle (Elmidae) -->
+    <div class="bug b4">
+      <svg viewBox="0 0 60 60">
+        <ellipse cx="30" cy="32" rx="14" ry="18" fill="#243826"/>
+        <ellipse cx="30" cy="32" rx="13" ry="17" fill="none" stroke="#1a2421" stroke-width="1"/>
+        <line x1="30" y1="14" x2="30" y2="50" stroke="#1a2421" stroke-width=".8"/>
+        <circle cx="30" cy="13" r="4" fill="#1a2421"/>
+        <line x1="27" y1="9" x2="22" y2="3" stroke="#1a2421" stroke-width="1"/>
+        <line x1="33" y1="9" x2="38" y2="3" stroke="#1a2421" stroke-width="1"/>
+        <g class="legs">
+          <line x1="18" y1="22" x2="6" y2="20" stroke="#1a2421" stroke-width="1.4"/>
+          <line x1="18" y1="32" x2="4" y2="32" stroke="#1a2421" stroke-width="1.4"/>
+          <line x1="18" y1="42" x2="6" y2="46" stroke="#1a2421" stroke-width="1.4"/>
+          <line x1="42" y1="22" x2="54" y2="20" stroke="#1a2421" stroke-width="1.4"/>
+          <line x1="42" y1="32" x2="56" y2="32" stroke="#1a2421" stroke-width="1.4"/>
+          <line x1="42" y1="42" x2="54" y2="46" stroke="#1a2421" stroke-width="1.4"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Midge larva (worm-like) -->
+    <div class="bug b5">
+      <svg viewBox="0 0 60 60">
+        <path d="M5 32 Q 15 22, 25 32 T 45 32 T 58 32" stroke="#a4451a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M5 32 Q 15 22, 25 32 T 45 32 T 58 32" stroke="#1a2421" stroke-width="1" fill="none" opacity=".4"/>
+        <circle cx="56" cy="32" r="3" fill="#1a2421"/>
+        <line x1="58" y1="30" x2="60" y2="28" stroke="#1a2421" stroke-width=".8"/>
+        <line x1="58" y1="34" x2="60" y2="36" stroke="#1a2421" stroke-width=".8"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-top">
+    <div>
+      <div class="eyebrow">Benthic Macroinvertebrate Community Metrics Calculator</div>
+      <h1>Benth<em>trics</em></h1>
+      <div class="brand-line">
+        <span class="version">v 1.0</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#666">an educational & professional tool</span>
+      </div>
+    </div>
+    <div class="sub">
+      A working calculator for taxa richness (S), percent EPT, and the Shannon diversity index (H′). Edit any cell — the math updates beneath your fingers.
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT: data entry -->
+  <section class="panel">
+    <p class="panel-title">i. the sample</p>
+    <h2>Taxa & counts</h2>
+
+    <div class="workspace-head">
+      <div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:180px">
+        <span class="sample-label">Sample name</span>
+        <input type="text" id="sampleName" class="sample-input" placeholder="e.g. My Site, Stream X, 2026-05-09">
+      </div>
+      <div class="preset-wrap">
+        <button class="preset-toggle" id="presetToggle">
+          load example data <span class="chev">▾</span>
+        </button>
+        <div class="preset-menu" id="presetMenu">
+          <div class="preset-menu-head">replace current data with…</div>
+          <button class="preset-item" data-preset="Worked example">
+            Worked example
+            <span class="meta">4 taxa — assignment textbook example</span>
+          </button>
+          <button class="preset-item" data-preset="PACR_0.06">
+            PACR_0.06
+            <span class="meta">Padden Creek, mouth — degraded community</span>
+          </button>
+          <button class="preset-item" data-preset="PACR_1.88">
+            PACR_1.88
+            <span class="meta">Padden Creek, upstream — healthy community</span>
+          </button>
+          <button class="preset-item" data-preset="BIO06600-AUST02">
+            BIO06600-AUST02
+            <span class="meta">Austin Creek — reference quality</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Taxon</th>
+            <th class="ept">Order / EPT</th>
+            <th class="qty" style="text-align:right">Count</th>
+            <th class="del"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="row-actions">
+      <button class="btn" id="addRow">＋ add taxon</button>
+      <button class="btn" id="saveSample">📌 save to charts</button>
+      <button class="btn ghost" id="clearAll">clear all</button>
+      <button class="btn gold" id="downloadXlsx">⬇ download summary (.xlsx)</button>
+    </div>
+
+    <div class="saved-bar">
+      <div class="saved-bar-head">
+        <span class="saved-bar-title">Saved samples</span>
+        <span class="saved-bar-count" id="savedCount">none yet</span>
+      </div>
+      <div class="saved-list" id="savedList">
+        <span class="saved-empty">Save the current sample to compare it on the charts below.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: results -->
+  <section class="panel">
+    <p class="panel-title">ii. the metrics</p>
+    <h2>What the numbers say</h2>
+
+    <div class="metrics">
+      <div class="metric s">
+        <div class="lbl">S — Richness</div>
+        <div class="val" id="m-s">—</div>
+        <div class="desc">distinct taxa</div>
+      </div>
+      <div class="metric ept">
+        <div class="lbl">% EPT</div>
+        <div class="val" id="m-ept">—<sub>%</sub></div>
+        <div class="desc">sensitive orders</div>
+      </div>
+      <div class="metric h">
+        <div class="lbl">H′ — Shannon</div>
+        <div class="val" id="m-h">—</div>
+        <div class="desc">richness × evenness</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict">Add at least one taxon to see results.</div>
+
+    <details class="steps" open>
+      <summary>show me the work</summary>
+      <div class="steps-body">
+        <div class="step-tabs" role="tablist">
+          <button class="step-tab active" data-tab="s">S</button>
+          <button class="step-tab" data-tab="ept">%EPT</button>
+          <button class="step-tab" data-tab="h">H′</button>
+        </div>
+        <div class="tab-pane active" id="pane-s"></div>
+        <div class="tab-pane" id="pane-ept"></div>
+        <div class="tab-pane" id="pane-h"></div>
+      </div>
+    </details>
+
+    <details class="steps">
+      <summary>taxon composition</summary>
+      <div class="steps-body">
+        <p style="margin:0 0 6px;font-size:12.5px;color:#555;font-style:italic">Each bar shows that taxon's share of total individuals. EPT taxa shown in rust.</p>
+        <div class="bars" id="bars"></div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<!-- CHARTS SECTION -->
+<section class="charts-section">
+  <div class="charts-head">
+    <div>
+      <p class="panel-title">iii. visual analysis</p>
+      <h2>Across all sites</h2>
+    </div>
+    <div class="chart-tabs" id="chartTabs">
+      <button class="chart-tab active" data-chart="metrics">Metrics by sample</button>
+      <button class="chart-tab" data-chart="composition">Composition (current)</button>
+      <button class="chart-tab" data-chart="h">H′ vs S</button>
+    </div>
+  </div>
+  <div class="chart-area">
+    <div class="chart-pane active" id="chart-metrics"></div>
+    <div class="chart-pane" id="chart-composition"></div>
+    <div class="chart-pane" id="chart-h"></div>
+  </div>
+  <p class="chart-caption" id="chartCaption"></p>
+</section>
+
+<!-- REFERENCE SECTION -->
+<section class="reference-section">
+  <div class="ref-head">
+    <div>
+      <p class="panel-title">iv. reference</p>
+      <h2>Terms, formulas & worked examples</h2>
+    </div>
+    <div class="ref-tabs" id="refTabs">
+      <button class="ref-tab active" data-ref="metrics">Metrics & formulas</button>
+      <button class="ref-tab" data-ref="glossary">Glossary</button>
+      <button class="ref-tab" data-ref="interp">Interpretation guide</button>
+      <button class="ref-tab" data-ref="ept">EPT orders</button>
+    </div>
+  </div>
+
+  <!-- METRICS & FORMULAS -->
+  <div class="ref-pane active" id="ref-metrics">
+    <div class="ref-grid">
+
+      <!-- S -->
+      <div class="ref-card metric-card">
+        <span class="symbol">Metric 1</span>
+        <h3>Taxa Richness (S)</h3>
+        <p>The total number of <em>distinct taxa</em> in a sample. Higher richness generally indicates a healthier, more diverse community. Each row in your data sheet represents one taxon — so S is just the row count.</p>
+        <div class="formula-box">S = number of distinct taxa</div>
+        <p class="where"><strong>What it captures:</strong> presence/absence diversity. <strong>What it misses:</strong> how evenly individuals are distributed (a sample of 9 taxa where one taxon makes up 95% of individuals scores the same as 9 evenly-distributed taxa).</p>
+        <div class="example">
+          <div class="example-label">worked example</div>
+          <table>
+            <thead><tr><th>Taxon</th><th style="text-align:right">Count</th></tr></thead>
+            <tbody>
+              <tr><td>Baetis sp.</td><td style="text-align:right">42</td></tr>
+              <tr><td>Chironomidae</td><td style="text-align:right">88</td></tr>
+              <tr><td>Sweltsa sp.</td><td style="text-align:right">15</td></tr>
+              <tr><td>Elmidae</td><td style="text-align:right">7</td></tr>
+            </tbody>
+          </table>
+          <div class="answer">S = 4</div>
+        </div>
+      </div>
+
+      <!-- %EPT -->
+      <div class="ref-card metric-card ept-card">
+        <span class="symbol">Metric 2</span>
+        <h3>Percent EPT (%EPT)</h3>
+        <p>The percentage of all <em>individuals</em> belonging to the pollution-sensitive orders Ephemeroptera (mayflies), Plecoptera (stoneflies), and Trichoptera (caddisflies). Healthy streams have abundant EPT communities; impaired streams are dominated by tolerant taxa like midges and worms.</p>
+        <div class="formula-box">%EPT = (Σ EPT counts ÷ N) × 100</div>
+        <p class="where"><strong>Where:</strong> <code>N</code> = total individuals in the sample (Σ Count for all taxa). EPT counts are the sum of Count for rows whose Order is one of the three EPT orders.</p>
+        <div class="example">
+          <div class="example-label">worked example (continued)</div>
+          <table>
+            <thead><tr><th>Taxon</th><th>Order</th><th style="text-align:right">EPT?</th><th style="text-align:right">Count</th></tr></thead>
+            <tbody>
+              <tr><td>Baetis sp.</td><td>Ephemeroptera</td><td style="text-align:right;color:#3d5a3d">Yes</td><td style="text-align:right">42</td></tr>
+              <tr><td>Chironomidae</td><td>Diptera</td><td style="text-align:right;color:#999">No</td><td style="text-align:right">88</td></tr>
+              <tr><td>Sweltsa sp.</td><td>Plecoptera</td><td style="text-align:right;color:#3d5a3d">Yes</td><td style="text-align:right">15</td></tr>
+              <tr><td>Elmidae</td><td>Coleoptera</td><td style="text-align:right;color:#999">No</td><td style="text-align:right">7</td></tr>
+              <tr class="tot"><td colspan="3">N (total)</td><td style="text-align:right">152</td></tr>
+            </tbody>
+          </table>
+          <p style="margin:6px 0;font-size:12px;color:#444">EPT individuals = 42 + 15 = 57<br>%EPT = (57 ÷ 152) × 100</p>
+          <div class="answer">%EPT = 37.5%</div>
+        </div>
+      </div>
+
+      <!-- H' -->
+      <div class="ref-card metric-card h-card">
+        <span class="symbol">Metric 3</span>
+        <h3>Shannon Diversity (H′)</h3>
+        <p>Combines richness <em>and evenness</em> into one number. A community dominated by a single taxon scores low even if many taxa are present. H′ rewards samples where many taxa each contribute a meaningful share of total abundance.</p>
+        <div class="formula-box">H′ = −Σ (pᵢ × ln pᵢ)</div>
+        <p class="where"><strong>Where:</strong> <code>pᵢ</code> = proportion of individuals in taxon <em>i</em> = <code>Count ÷ N</code>; <code>ln</code> = natural logarithm; <code>Σ</code> = sum across all taxa. The leading minus sign flips the negative sum positive.</p>
+        <p class="where"><strong>Typical range:</strong> 0 (one taxon dominates everything) to ~4–5 (many taxa, equal abundance). For PNW streams, H′ above ~2.5 generally indicates good condition.</p>
+        <div class="example">
+          <div class="example-label">worked example (N = 152)</div>
+          <table>
+            <thead><tr><th>Taxon</th><th style="text-align:right">Count</th><th style="text-align:right">pᵢ</th><th style="text-align:right">ln pᵢ</th><th style="text-align:right">pᵢ·ln pᵢ</th></tr></thead>
+            <tbody>
+              <tr><td>Baetis</td><td style="text-align:right">42</td><td style="text-align:right">0.276</td><td style="text-align:right">−1.285</td><td style="text-align:right">−0.355</td></tr>
+              <tr><td>Chironomidae</td><td style="text-align:right">88</td><td style="text-align:right">0.579</td><td style="text-align:right">−0.546</td><td style="text-align:right">−0.316</td></tr>
+              <tr><td>Sweltsa</td><td style="text-align:right">15</td><td style="text-align:right">0.099</td><td style="text-align:right">−2.313</td><td style="text-align:right">−0.229</td></tr>
+              <tr><td>Elmidae</td><td style="text-align:right">7</td><td style="text-align:right">0.046</td><td style="text-align:right">−3.079</td><td style="text-align:right">−0.142</td></tr>
+              <tr class="tot"><td colspan="4">Σ pᵢ·ln pᵢ</td><td style="text-align:right">−1.042</td></tr>
+            </tbody>
+          </table>
+          <p style="margin:6px 0;font-size:12px;color:#444">H′ = −(−1.042)</p>
+          <div class="answer">H′ = 1.042</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div class="ref-pane glossary" id="ref-glossary">
+    <p style="font-style:italic;color:#555;margin:0 0 16px">Key terms used in benthic macroinvertebrate sampling and bioassessment.</p>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3 style="border-bottom:1px solid #00000022;padding-bottom:6px;margin-bottom:8px">Sample &amp; community</h3>
+        <dl>
+          <dt>Benthic macroinvertebrate <span class="label">organism</span></dt>
+          <dd>An animal large enough to see without magnification (>0.5 mm) that lives on or in stream-bottom substrate. Includes aquatic insects, crustaceans, mollusks, and worms.</dd>
+          <dt>Taxon <span class="label">unit of analysis</span></dt>
+          <dd>A named group at any taxonomic level — sometimes genus (<em>Baetis</em>), sometimes family (Chironomidae). Each row in your data is one taxon.</dd>
+          <dt>Sample <span class="label">collection unit</span></dt>
+          <dd>The set of all organisms collected at one location on one date using a defined sampling method (e.g., kick-net, Surber sampler).</dd>
+          <dt>Abundance / Count <span class="label">N</span></dt>
+          <dd>Number of individual organisms. Per taxon, it's the count for that row. For the whole sample, it's <em>N</em> — the sum of all counts.</dd>
+          <dt>Richness <span class="label">S</span></dt>
+          <dd>The number of distinct taxa in a sample. The simplest diversity metric.</dd>
+          <dt>Evenness</dt>
+          <dd>How equally distributed individuals are among taxa. A community with one dominant taxon has low evenness even if S is high.</dd>
+        </dl>
+      </div>
+
+      <div class="ref-card">
+        <h3 style="border-bottom:1px solid #00000022;padding-bottom:6px;margin-bottom:8px">Bioassessment terms</h3>
+        <dl>
+          <dt>EPT taxa <span class="label ept">★ pollution-sensitive</span></dt>
+          <dd>Members of the orders Ephemeroptera (mayflies), Plecoptera (stoneflies), and Trichoptera (caddisflies). They need cold, clean, well-oxygenated water and decline rapidly under stress.</dd>
+          <dt>%EPT</dt>
+          <dd>Percent of individuals (not taxa) that are EPT. The metric most directly tied to water quality in many bioassessment programs.</dd>
+          <dt>Tolerant taxa</dt>
+          <dd>Organisms that thrive in degraded conditions — typically Chironomidae (midges), Oligochaeta (aquatic worms), and certain snails. Their dominance signals stress.</dd>
+          <dt>Intolerant taxa</dt>
+          <dd>Organisms requiring high water quality. Most EPT taxa, plus some others. Their presence is a positive indicator.</dd>
+          <dt>Bioassessment</dt>
+          <dd>Using living organisms to evaluate environmental condition. Benthic macroinvertebrate metrics integrate water quality over time better than instantaneous chemistry samples.</dd>
+          <dt>Reference site</dt>
+          <dd>A site representing minimally disturbed conditions, used as a benchmark to compare impacted sites against.</dd>
+        </dl>
+      </div>
+
+      <div class="ref-card">
+        <h3 style="border-bottom:1px solid #00000022;padding-bottom:6px;margin-bottom:8px">Math &amp; notation</h3>
+        <dl>
+          <dt>Σ (sigma) <span class="label">summation</span></dt>
+          <dd>"Sum of." <em>Σ Count</em> means add up the Count column for the rows under consideration.</dd>
+          <dt>pᵢ <span class="label">proportion</span></dt>
+          <dd>The proportion of total individuals belonging to taxon <em>i</em>, calculated as <em>Count ÷ N</em>. The sum of all pᵢ values equals 1.</dd>
+          <dt>ln <span class="label">natural log</span></dt>
+          <dd>Logarithm base <em>e</em> (≈2.718). In Excel: <code>=LN(x)</code>. For values between 0 and 1, ln is negative — that's why H′ has the leading minus sign.</dd>
+          <dt>SUMIFS / SUMPRODUCT <span class="label">spreadsheet</span></dt>
+          <dd>Excel functions used to sum values that meet certain conditions (SUMIFS) or to sum the products of arrays (SUMPRODUCT — useful for the H′ formula).</dd>
+        </dl>
+      </div>
+
+      <div class="ref-card">
+        <h3 style="border-bottom:1px solid #00000022;padding-bottom:6px;margin-bottom:8px">Site &amp; sampling</h3>
+        <dl>
+          <dt>River mile</dt>
+          <dd>Distance from the stream mouth, measured upstream. <em>Lower</em> river mile = closer to the mouth (downstream); <em>higher</em> = further upstream.</dd>
+          <dt>Site code</dt>
+          <dd>Identifier encoding location. Example: <code>PACR_1.48</code> = Padden Creek at river mile 1.48.</dd>
+          <dt>Sampling protocol</dt>
+          <dd>The standardized method used to collect organisms (kick-net duration, area sampled, mesh size, sorting rules). Comparing samples requires consistent protocols.</dd>
+          <dt>Taxonomic resolution</dt>
+          <dd>How precisely organisms are identified — to species, genus, family, or order. Higher resolution gives more accurate metrics but takes more lab time. As long as resolution is consistent within a study, comparisons remain valid.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERPRETATION GUIDE -->
+  <div class="ref-pane" id="ref-interp">
+    <p style="font-style:italic;color:#555;margin:0 0 16px;max-width:720px">No single metric tells the whole story. The thresholds below are general guidelines for Pacific Northwest streams — actual interpretation depends on regional reference conditions, season, habitat, and sampling protocol.</p>
+
+    <h3 style="font-family:Fraunces,serif;font-style:italic;font-weight:600;margin:0 0 8px;font-size:18px">Reading combinations of metrics</h3>
+    <table class="interp-table" style="margin-bottom:24px">
+      <thead>
+        <tr>
+          <th>Pattern</th>
+          <th>Likely condition</th>
+          <th>What's going on</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>S</code> high · <code>%EPT</code> ≥ 40 · <code>H′</code> ≥ 2.5</td>
+          <td><span class="zone healthy">Healthy</span></td>
+          <td>Many taxa, sensitive groups well represented, individuals spread evenly across taxa. Typical of forested headwater streams in good condition.</td>
+        </tr>
+        <tr>
+          <td><code>S</code> moderate · <code>%EPT</code> 10–40 · <code>H′</code> 2.0–2.5</td>
+          <td><span class="zone moderate">Moderate</span></td>
+          <td>Some sensitive taxa present but tolerant groups (often midges, worms) hold a noticeable share. Often seen mid-watershed or at sites with mild disturbance.</td>
+        </tr>
+        <tr>
+          <td><code>%EPT</code> &lt; 10 · <code>H′</code> &lt; 2.0</td>
+          <td><span class="zone stressed">Stressed</span></td>
+          <td>EPT taxa scarce; community dominated by a few tolerant taxa. Common pattern in urban streams, agricultural drainages, or streams with thermal/sediment stress.</td>
+        </tr>
+        <tr>
+          <td><code>S</code> high but <code>H′</code> low</td>
+          <td><span class="zone moderate">Surprisingly uneven</span></td>
+          <td>Many taxa present but one dominates the count. Worth checking the composition chart — often a single tolerant taxon (midges, worms) is masking otherwise reasonable diversity.</td>
+        </tr>
+        <tr>
+          <td><code>S</code> low across the board</td>
+          <td><span class="zone stressed">Severely stressed</span></td>
+          <td>Only the toughest taxa surviving. Investigate water chemistry, sediment, and upstream land use.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-family:Fraunces,serif;font-style:italic;font-weight:600;margin:0 0 8px;font-size:18px">Why use multiple metrics?</h3>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>S alone is blind to dominance</h3>
+        <p style="margin:6px 0">A site with 9 taxa where one taxon makes up 95% of all individuals scores S = 9, identical to a site with 9 evenly-distributed taxa — but the two communities are very different. <em>S tells you how many; H′ tells you how evenly.</em></p>
+      </div>
+      <div class="ref-card">
+        <h3>%EPT zeroes in on water quality</h3>
+        <p style="margin:6px 0">EPT taxa are picky about cold, clean, well-oxygenated water. When pollution, sediment, or warming hit a stream, EPT abundance drops <em>fast</em>, while overall richness can stay high (tolerant species fill the gap). %EPT often catches problems before S does.</p>
+      </div>
+      <div class="ref-card">
+        <h3>H′ is the sensitive composite</h3>
+        <p style="margin:6px 0">Because H′ multiplies proportions by their logs, it weights both rare and common taxa. A small shift toward dominance pulls H′ down even if no taxa actually disappear — making it a leading indicator of community change.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPT DEEP DIVE -->
+  <div class="ref-pane" id="ref-ept">
+    <p style="font-style:italic;color:#555;margin:0 0 16px;max-width:720px">The three pollution-sensitive insect orders that drive %EPT. They share a need for cold, clean, well-oxygenated water — making their abundance a direct indicator of stream quality.</p>
+    <div class="ref-grid">
+
+      <div class="ref-card metric-card">
+        <span class="symbol">★ EPT — order 1</span>
+        <h3>Ephemeroptera</h3>
+        <p style="font-style:italic;color:#666;margin:2px 0 8px">Mayflies</p>
+        <p>Slender bodies, three (sometimes two) long tail filaments, leaf-like or feathery gills along the abdomen. Most graze on algae and biofilm; many cling to stones in fast-flowing water.</p>
+        <p class="where"><strong>Why sensitive:</strong> need high dissolved oxygen and cool temperatures; gill structure is easily fouled by sediment.</p>
+        <p class="where"><strong>Common PNW genera:</strong> <em>Baetis</em>, <em>Cinygmula</em>, <em>Drunella</em>, <em>Ameletus</em>, <em>Rhithrogena</em>, <em>Paraleptophlebia</em>.</p>
+      </div>
+
+      <div class="ref-card metric-card">
+        <span class="symbol">★ EPT — order 2</span>
+        <h3>Plecoptera</h3>
+        <p style="font-style:italic;color:#666;margin:2px 0 8px">Stoneflies</p>
+        <p>Two tail filaments (never three), wing pads on the back, hairy or filamentous gills typically clustered behind the legs. Often crawl across stones; some are predators, others detritivores.</p>
+        <p class="where"><strong>Why sensitive:</strong> the most oxygen-demanding of the EPT orders. Many species cannot tolerate even mild warming or organic pollution.</p>
+        <p class="where"><strong>Common PNW genera:</strong> <em>Sweltsa</em>, <em>Zapada</em>, <em>Calineuria</em>, <em>Hesperoperla</em>, <em>Skwala</em>, <em>Malenka</em>, <em>Pteronarcys</em>.</p>
+      </div>
+
+      <div class="ref-card metric-card">
+        <span class="symbol">★ EPT — order 3</span>
+        <h3>Trichoptera</h3>
+        <p style="font-style:italic;color:#666;margin:2px 0 8px">Caddisflies</p>
+        <p>Caterpillar-like larvae, often inside cases built from sand, pebbles, or plant material. Some spin silken nets to filter particles from the current; others are free-living predators.</p>
+        <p class="where"><strong>Why sensitive:</strong> case-builders need stable substrate and clean water for case construction; net-spinners need consistent flow and clean particulate organic matter.</p>
+        <p class="where"><strong>Common PNW genera:</strong> <em>Rhyacophila</em>, <em>Glossosoma</em>, <em>Hydropsyche</em>, <em>Lepidostoma</em>, <em>Brachycentrus</em>, <em>Apatania</em>, <em>Neophylax</em>.</p>
+      </div>
+
+    </div>
+
+    <div class="ref-card" style="margin-top:16px;background:var(--paper-2)">
+      <h3 style="font-style:italic">A note on scoring</h3>
+      <p style="margin:6px 0">Some bioassessment programs use richer EPT metrics — e.g., <em>EPT richness</em> (number of EPT <em>taxa</em>, not individuals), or compositional indices like the <em>Hilsenhoff Biotic Index</em>, which weights each taxon by its specific tolerance value. Benthtrics calculates the basic %EPT metric (percent of <em>individuals</em>); for regulatory work, check which version your agency or program requires.</p>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <span>Created by Michael Stocklin · 2026</span>
+  <span class="ornament">~ ❦ ~</span>
+  <button class="tc-link" id="reopenTC">View Terms of Use</button>
+</footer>
+
+</div>
+
+<script>
+// Common names for taxonomic orders (used in the picker dropdown headers)
+const ORDER_COMMON_NAMES = {
+  'Ephemeroptera': 'mayflies',
+  'Plecoptera': 'stoneflies',
+  'Trichoptera': 'caddisflies',
+  'Diptera': 'true flies (incl. midges)',
+  'Coleoptera': 'beetles',
+  'Megaloptera': 'alderflies / dobsonflies',
+  'Odonata': 'dragonflies & damselflies',
+  'Amphipoda': 'scuds / sideswimmers',
+  'Decapoda': 'crayfish & shrimp',
+  'Isopoda': 'aquatic sowbugs',
+  'Haplotaxida': 'aquatic worms',
+  'Lumbriculida': 'segmented worms',
+  'Tricladida': 'flatworms / planarians',
+  'Hoplonemertea': 'proboscis worms',
+  'Sarcoptiformes': 'oribatid mites',
+  'Trombidiformes': 'water mites',
+  'Neotaenioglossa': 'snails',
+  'Veneroida': 'clams & fingernail clams',
+  'Other': 'other',
+};
+
+const EPT_ORDERS = ['Ephemeroptera','Plecoptera','Trichoptera'];
+const ALL_ORDERS = [
+  'Ephemeroptera','Plecoptera','Trichoptera',
+  'Diptera','Coleoptera','Megaloptera','Odonata',
+  'Amphipoda','Decapoda','Isopoda',
+  'Haplotaxida','Lumbriculida','Tricladida','Hoplonemertea',
+  'Sarcoptiformes','Trombidiformes','Neotaenioglossa','Veneroida','Other'
+];
+
+// Comprehensive PNW benthic macroinvertebrate library
+// Sourced from the Bellingham Streams (PSSB) dataset plus common PNW additions.
+// Format: {name, order}
+const TAXA_LIBRARY = [
+  // Ephemeroptera (mayflies) — EPT
+  {n:'Baetis tricaudatus complex', o:'Ephemeroptera'},
+  {n:'Baetis piscatoris complex',  o:'Ephemeroptera'},
+  {n:'Baetis sp.',                 o:'Ephemeroptera'},
+  {n:'Ameletus',                   o:'Ephemeroptera'},
+  {n:'Anafroptilum',               o:'Ephemeroptera'},
+  {n:'Cinygmula',                  o:'Ephemeroptera'},
+  {n:'Diphetor hageni',            o:'Ephemeroptera'},
+  {n:'Drunella doddsii',           o:'Ephemeroptera'},
+  {n:'Drunella sp.',               o:'Ephemeroptera'},
+  {n:'Ephemerella',                o:'Ephemeroptera'},
+  {n:'Afghanurus criddlei',        o:'Ephemeroptera'},
+  {n:'Heptageniidae',              o:'Ephemeroptera'},
+  {n:'Ironodes',                   o:'Ephemeroptera'},
+  {n:'Leptophlebiidae',            o:'Ephemeroptera'},
+  {n:'Neoleptophlebia',            o:'Ephemeroptera'},
+  {n:'Neoleptophlebia/Paraleptophlebia', o:'Ephemeroptera'},
+  {n:'Paraleptophlebia',           o:'Ephemeroptera'},
+  {n:'Rhithrogena',                o:'Ephemeroptera'},
+  {n:'Serratella',                 o:'Ephemeroptera'},
+  {n:'Timpanoga hecuba',           o:'Ephemeroptera'},
+
+  // Plecoptera (stoneflies) — EPT
+  {n:'Calineuria californica',     o:'Plecoptera'},
+  {n:'Capniidae',                  o:'Plecoptera'},
+  {n:'Chloroperlidae',             o:'Plecoptera'},
+  {n:'Despaxia augusta',           o:'Plecoptera'},
+  {n:'Hesperoperla pacifica',      o:'Plecoptera'},
+  {n:'Isoperla',                   o:'Plecoptera'},
+  {n:'Kogotus/Rickera',            o:'Plecoptera'},
+  {n:'Leuctridae',                 o:'Plecoptera'},
+  {n:'Malenka',                    o:'Plecoptera'},
+  {n:'Nemouridae',                 o:'Plecoptera'},
+  {n:'Perlidae',                   o:'Plecoptera'},
+  {n:'Perlodidae',                 o:'Plecoptera'},
+  {n:'Pteronarcys',                o:'Plecoptera'},
+  {n:'Skwala',                     o:'Plecoptera'},
+  {n:'Sweltsa',                    o:'Plecoptera'},
+  {n:'Sweltsa sp.',                o:'Plecoptera'},
+  {n:'Taeniopterygidae',           o:'Plecoptera'},
+  {n:'Zapada cinctipes',           o:'Plecoptera'},
+  {n:'Zapada sp.',                 o:'Plecoptera'},
+
+  // Trichoptera (caddisflies) — EPT
+  {n:'Apatania',                   o:'Trichoptera'},
+  {n:'Brachycentridae',            o:'Trichoptera'},
+  {n:'Cheumatopsyche',             o:'Trichoptera'},
+  {n:'Dicosmoecus',                o:'Trichoptera'},
+  {n:'Glossosoma',                 o:'Trichoptera'},
+  {n:'Glossosomatidae',            o:'Trichoptera'},
+  {n:'Helicopsyche',               o:'Trichoptera'},
+  {n:'Heteroplectron californicum',o:'Trichoptera'},
+  {n:'Hydropsyche',                o:'Trichoptera'},
+  {n:'Hydropsychidae',             o:'Trichoptera'},
+  {n:'Hydroptila',                 o:'Trichoptera'},
+  {n:'Hydroptilidae',              o:'Trichoptera'},
+  {n:'Lepidostoma',                o:'Trichoptera'},
+  {n:'Limnephilidae',              o:'Trichoptera'},
+  {n:'Micrasema',                  o:'Trichoptera'},
+  {n:'Mystacides',                 o:'Trichoptera'},
+  {n:'Neophylax rickeri',          o:'Trichoptera'},
+  {n:'Neophylax splendens',        o:'Trichoptera'},
+  {n:'Onocosmoecus unicolor',      o:'Trichoptera'},
+  {n:'Parapsyche almota',          o:'Trichoptera'},
+  {n:'Philopotamidae',             o:'Trichoptera'},
+  {n:'Polycentropodidae',          o:'Trichoptera'},
+  {n:'Psychoglypha',               o:'Trichoptera'},
+  {n:'Rhyacophila',                o:'Trichoptera'},
+  {n:'Rhyacophila Brunnea/Vemna Groups', o:'Trichoptera'},
+  {n:'Rhyacophila narvae',         o:'Trichoptera'},
+  {n:'Rhyacophila sp.',            o:'Trichoptera'},
+  {n:'Uenoidae',                   o:'Trichoptera'},
+
+  // Diptera (true flies) — non-EPT
+  {n:'Antocha monticola',          o:'Diptera'},
+  {n:'Atherix',                    o:'Diptera'},
+  {n:'Atrichopogon',               o:'Diptera'},
+  {n:'Brillia',                    o:'Diptera'},
+  {n:'Brundiniella eumorpha',      o:'Diptera'},
+  {n:'Ceratopogonidae',            o:'Diptera'},
+  {n:'Ceratopogoninae',            o:'Diptera'},
+  {n:'Chironomidae',               o:'Diptera'},
+  {n:'Chironominae',               o:'Diptera'},
+  {n:'Conchapelopia',              o:'Diptera'},
+  {n:'Corynoneura',                o:'Diptera'},
+  {n:'Cricotopus',                 o:'Diptera'},
+  {n:'Cricotopus (Cricotopus)',    o:'Diptera'},
+  {n:'Cricotopus/Orthocladius',    o:'Diptera'},
+  {n:'Dicranota',                  o:'Diptera'},
+  {n:'Dixa',                       o:'Diptera'},
+  {n:'Dixella',                    o:'Diptera'},
+  {n:'Empididae',                  o:'Diptera'},
+  {n:'Eukiefferiella',             o:'Diptera'},
+  {n:'Forcipomyia',                o:'Diptera'},
+  {n:'Glutops',                    o:'Diptera'},
+  {n:'Hemerodromia',               o:'Diptera'},
+  {n:'Krenosmittia',               o:'Diptera'},
+  {n:'Limnophyes',                 o:'Diptera'},
+  {n:'Micropsectra',               o:'Diptera'},
+  {n:'Microtendipes',              o:'Diptera'},
+  {n:'Nanocladius',                o:'Diptera'},
+  {n:'Neoplasta',                  o:'Diptera'},
+  {n:'Orthocladiinae',             o:'Diptera'},
+  {n:'Orthocladius',               o:'Diptera'},
+  {n:'Paracricotopus',             o:'Diptera'},
+  {n:'Parakiefferiella',           o:'Diptera'},
+  {n:'Parametriocnemus',           o:'Diptera'},
+  {n:'Paratanytarsus',             o:'Diptera'},
+  {n:'Pentaneura',                 o:'Diptera'},
+  {n:'Phaenopsectra',              o:'Diptera'},
+  {n:'Polypedilum',                o:'Diptera'},
+  {n:'Psychodidae',                o:'Diptera'},
+  {n:'Rheocricotopus',             o:'Diptera'},
+  {n:'Rheotanytarsus',             o:'Diptera'},
+  {n:'Simuliidae',                 o:'Diptera'},
+  {n:'Simulium',                   o:'Diptera'},
+  {n:'Synorthocladius',            o:'Diptera'},
+  {n:'Tabanidae',                  o:'Diptera'},
+  {n:'Tanypodinae',                o:'Diptera'},
+  {n:'Tanytarsini',                o:'Diptera'},
+  {n:'Tanytarsus',                 o:'Diptera'},
+  {n:'Thienemanniella',            o:'Diptera'},
+  {n:'Thienemannimyia complex',    o:'Diptera'},
+  {n:'Tipula',                     o:'Diptera'},
+  {n:'Tipulidae',                  o:'Diptera'},
+  {n:'Tvetenia',                   o:'Diptera'},
+  {n:'Tvetenia Bavarica Group',    o:'Diptera'},
+  {n:'Zavrelimyia',                o:'Diptera'},
+
+  // Coleoptera (beetles)
+  {n:'Brychius',                   o:'Coleoptera'},
+  {n:'Cleptelmis addenda',         o:'Coleoptera'},
+  {n:'Dytiscidae',                 o:'Coleoptera'},
+  {n:'Elmidae',                    o:'Coleoptera'},
+  {n:'Heterlimnius corpulentus',   o:'Coleoptera'},
+  {n:'Hydraenidae',                o:'Coleoptera'},
+  {n:'Hydrophilidae',              o:'Coleoptera'},
+  {n:'Hydroporinae',               o:'Coleoptera'},
+  {n:'Nectoporus',                 o:'Coleoptera'},
+  {n:'Optioservus sp.',            o:'Coleoptera'},
+  {n:'Zaitzevia',                  o:'Coleoptera'},
+
+  // Megaloptera
+  {n:'Sialis',                     o:'Megaloptera'},
+
+  // Odonata
+  {n:'Aeshnidae',                  o:'Odonata'},
+  {n:'Coenagrionidae',             o:'Odonata'},
+  {n:'Gomphidae',                  o:'Odonata'},
+
+  // Amphipoda
+  {n:'Americorophium',             o:'Amphipoda'},
+  {n:'Crangonyx',                  o:'Amphipoda'},
+  {n:'Eogammarus',                 o:'Amphipoda'},
+  {n:'Hyalella',                   o:'Amphipoda'},
+
+  // Decapoda
+  {n:'Pacifastacus leniusculus',   o:'Decapoda'},
+
+  // Isopoda
+  {n:'Caecidotea',                 o:'Isopoda'},
+  {n:'Gnorimosphaeroma',           o:'Isopoda'},
+
+  // Annelids — Haplotaxida
+  {n:'Enchytraeidae',              o:'Haplotaxida'},
+  {n:'Naididae',                   o:'Haplotaxida'},
+  {n:'Nais',                       o:'Haplotaxida'},
+  {n:'Oligochaeta',                o:'Haplotaxida'},
+  {n:'Pristina',                   o:'Haplotaxida'},
+
+  // Annelids — Lumbriculida
+  {n:'Lumbriculidae',              o:'Lumbriculida'},
+  {n:'Stylodrilus',                o:'Lumbriculida'},
+
+  // Flatworms
+  {n:'Polycelis',                  o:'Tricladida'},
+  {n:'Planariidae',                o:'Tricladida'},
+
+  // Hoplonemertea (proboscis worms)
+  {n:'Prostoma',                   o:'Hoplonemertea'},
+
+  // Mites — Sarcoptiformes
+  {n:'Oribatida',                  o:'Sarcoptiformes'},
+
+  // Water mites — Trombidiformes
+  {n:'Atractides',                 o:'Trombidiformes'},
+  {n:'Hygrobates',                 o:'Trombidiformes'},
+  {n:'Lebertia',                   o:'Trombidiformes'},
+  {n:'Sperchon',                   o:'Trombidiformes'},
+  {n:'Sperchonopsis',              o:'Trombidiformes'},
+  {n:'Torrenticola',               o:'Trombidiformes'},
+
+  // Snails
+  {n:'Physidae',                   o:'Neotaenioglossa'},
+  {n:'Potamopyrgus antipodarum',   o:'Neotaenioglossa'},
+
+  // Bivalves
+  {n:'Corbicula fluminea',         o:'Veneroida'},
+  {n:'Pisidium',                   o:'Veneroida'},
+  {n:'Sphaeriidae',                o:'Veneroida'},
+];
+
+const SITES = {
+  'Worked example': [
+    {taxon:'Baetis sp.',       order:'Ephemeroptera', count:42},
+    {taxon:'Chironomidae',     order:'Diptera',       count:88},
+    {taxon:'Sweltsa sp.',      order:'Plecoptera',    count:15},
+    {taxon:'Elmidae',          order:'Coleoptera',    count:7},
+  ],
+  'PACR_0.06':  [
+    {taxon:'Chironomidae', order:'Diptera', count:120},
+    {taxon:'Lumbriculidae', order:'Lumbriculida', count:80},
+    {taxon:'Physidae',      order:'Neotaenioglossa', count:45},
+    {taxon:'Baetis sp.',    order:'Ephemeroptera', count:1},
+    {taxon:'Hyalella',      order:'Amphipoda', count:30},
+    {taxon:'Oligochaeta',   order:'Haplotaxida', count:60},
+  ],
+  'PACR_1.88':  [
+    {taxon:'Baetis sp.',         order:'Ephemeroptera', count:55},
+    {taxon:'Cinygmula sp.',      order:'Ephemeroptera', count:22},
+    {taxon:'Sweltsa sp.',        order:'Plecoptera',    count:18},
+    {taxon:'Zapada sp.',         order:'Plecoptera',    count:14},
+    {taxon:'Rhyacophila sp.',    order:'Trichoptera',   count:25},
+    {taxon:'Glossosoma sp.',     order:'Trichoptera',   count:11},
+    {taxon:'Chironomidae',       order:'Diptera',       count:48},
+    {taxon:'Simuliidae',         order:'Diptera',       count:9},
+    {taxon:'Elmidae',            order:'Coleoptera',    count:12},
+    {taxon:'Hyalella',           order:'Amphipoda',     count:6},
+  ],
+  'BIO06600-AUST02':[
+    {taxon:'Baetis sp.',         order:'Ephemeroptera', count:54},
+    {taxon:'Drunella sp.',       order:'Ephemeroptera', count:21},
+    {taxon:'Sweltsa sp.',        order:'Plecoptera',    count:18},
+    {taxon:'Zapada sp.',         order:'Plecoptera',    count:11},
+    {taxon:'Rhyacophila sp.',    order:'Trichoptera',   count:22},
+    {taxon:'Hydropsychidae',     order:'Trichoptera',   count:14},
+    {taxon:'Chironomidae',       order:'Diptera',       count:58},
+    {taxon:'Simuliidae',         order:'Diptera',       count:8},
+    {taxon:'Elmidae',            order:'Coleoptera',    count:9},
+    {taxon:'Optioservus sp.',    order:'Coleoptera',    count:3},
+  ],
+};
+
+// User's saved samples (built up during the session)
+let savedSamples = [];
+
+// Color palette assigned to samples in order saved
+const SAMPLE_COLORS = ['#3d5a3d','#2c5a6b','#a4451a','#b88a2a','#5a3d5a','#3d6a55','#8a4a2a','#2c6b5a'];
+function colorFor(idx){ return SAMPLE_COLORS[idx % SAMPLE_COLORS.length]; }
+
+let rows = [];
+let sampleName = '';
+
+const $tbody = document.getElementById('tbody');
+
+function buildTaxonCombo(rowIdx, currentValue){
+  const wrap = document.createElement('div');
+  wrap.className = 'taxon-combo';
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.value = currentValue || '';
+  inp.placeholder = 'type or pick — try "mayfly", "Baetis", etc.';
+  inp.autocomplete = 'off';
+  wrap.appendChild(inp);
+
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  caret.textContent = '▾';
+  wrap.appendChild(caret);
+
+  const list = document.createElement('div');
+  list.className = 'taxon-list';
+  wrap.appendChild(list);
+
+  let kbdIdx = -1;
+
+  function render(filter){
+    const f = (filter||'').toLowerCase().trim();
+    const matches = TAXA_LIBRARY.filter(t => {
+      if(!f) return true;
+      const common = (ORDER_COMMON_NAMES[t.o] || '').toLowerCase();
+      return t.n.toLowerCase().includes(f)
+          || t.o.toLowerCase().includes(f)
+          || common.includes(f);
+    });
+    list.innerHTML = '';
+    if(matches.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'taxon-empty';
+      empty.textContent = 'No matches in the library.';
+      list.appendChild(empty);
+    } else {
+      const byOrder = {};
+      matches.forEach(t => { (byOrder[t.o] = byOrder[t.o]||[]).push(t); });
+      const sortedOrders = Object.keys(byOrder).sort((a,b)=>{
+        const ae = EPT_ORDERS.includes(a), be = EPT_ORDERS.includes(b);
+        if(ae && !be) return -1;
+        if(!ae && be) return 1;
+        return a.localeCompare(b);
+      });
+      sortedOrders.forEach(ord=>{
+        const head = document.createElement('div');
+        head.className = 'taxon-group';
+        const common = ORDER_COMMON_NAMES[ord] || '';
+        const commonHtml = common ? `<span style="text-transform:none;letter-spacing:.04em;font-style:italic;opacity:.75;font-weight:400">— ${common}</span>` : '';
+        head.innerHTML = ord + ' ' + commonHtml + (EPT_ORDERS.includes(ord) ? ' <span class="ept-mark">★ EPT</span>' : '');
+        list.appendChild(head);
+        byOrder[ord].forEach(t=>{
+          const opt = document.createElement('button');
+          opt.type='button';
+          opt.className='taxon-opt';
+          const tagCommon = ORDER_COMMON_NAMES[t.o];
+          const tagText = tagCommon && tagCommon !== 'other' ? `${t.o} · ${tagCommon}` : t.o;
+          opt.innerHTML = `${t.n}<span class="order-tag">${tagText}</span>`;
+          opt.addEventListener('mousedown', e=>{
+            e.preventDefault();
+            rows[rowIdx].taxon = t.n;
+            rows[rowIdx].order = t.o;
+            inp.value = t.n;
+            list.classList.remove('open');
+            renderRows(); compute();
+          });
+          list.appendChild(opt);
+        });
+      });
+    }
+    if(f && !TAXA_LIBRARY.some(t => t.n.toLowerCase() === f)){
+      const custom = document.createElement('button');
+      custom.type='button';
+      custom.className='taxon-opt custom';
+      custom.innerHTML = `+ use "${filter}" as custom taxon`;
+      custom.addEventListener('mousedown', e=>{
+        e.preventDefault();
+        rows[rowIdx].taxon = filter;
+        inp.value = filter;
+        list.classList.remove('open');
+        renderRows(); compute();
+      });
+      list.appendChild(custom);
+    }
+    kbdIdx = -1;
+  }
+
+  inp.addEventListener('focus', ()=>{ render(inp.value); list.classList.add('open'); });
+  inp.addEventListener('input', e=>{
+    rows[rowIdx].taxon = e.target.value;
+    render(e.target.value);
+    list.classList.add('open');
+    compute();
+  });
+  inp.addEventListener('blur', ()=>{
+    setTimeout(()=> list.classList.remove('open'), 150);
+  });
+  inp.addEventListener('keydown', e=>{
+    const opts = list.querySelectorAll('.taxon-opt');
+    if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      kbdIdx = Math.min(kbdIdx + 1, opts.length - 1);
+      opts.forEach((o,i)=> o.classList.toggle('kbd-active', i===kbdIdx));
+      if(opts[kbdIdx]) opts[kbdIdx].scrollIntoView({block:'nearest'});
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      kbdIdx = Math.max(kbdIdx - 1, 0);
+      opts.forEach((o,i)=> o.classList.toggle('kbd-active', i===kbdIdx));
+      if(opts[kbdIdx]) opts[kbdIdx].scrollIntoView({block:'nearest'});
+    } else if(e.key === 'Enter' && kbdIdx >= 0 && opts[kbdIdx]){
+      e.preventDefault();
+      opts[kbdIdx].dispatchEvent(new MouseEvent('mousedown'));
+    } else if(e.key === 'Escape'){
+      list.classList.remove('open');
+      inp.blur();
+    }
+  });
+
+  return wrap;
+}
+
+function makeOrderSelect(value){
+  const sel = document.createElement('select');
+  ALL_ORDERS.forEach(o=>{
+    const opt = document.createElement('option');
+    opt.value = o;
+    const common = ORDER_COMMON_NAMES[o];
+    let label = common && common !== 'other' ? `${o} — ${common}` : o;
+    if(EPT_ORDERS.includes(o)) label = '★ ' + label;
+    opt.textContent = label;
+    if(o === value) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  return sel;
+}
+
+// Track whether the user has entered any real data (used to confirm before overwriting)
+function hasUserData(){
+  return rows.some(r => (r.taxon || '').trim() !== '' || r.count > 0);
+}
+
+function loadPreset(name){
+  if(hasUserData()){
+    const ok = confirm(`Loading "${name}" will replace the data currently in the table. Continue?`);
+    if(!ok) return;
+  }
+  rows = SITES[name].map(r=>({...r}));
+  sampleName = name;
+  document.getElementById('sampleName').value = name;
+  document.getElementById('presetMenu').classList.remove('open');
+  renderRows(); compute();
+}
+
+// Wire the preset dropdown
+const $presetToggle = document.getElementById('presetToggle');
+const $presetMenu = document.getElementById('presetMenu');
+$presetToggle.addEventListener('click', e=>{
+  e.stopPropagation();
+  $presetMenu.classList.toggle('open');
+});
+document.addEventListener('click', e=>{
+  if(!$presetMenu.contains(e.target) && e.target !== $presetToggle){
+    $presetMenu.classList.remove('open');
+  }
+});
+document.querySelectorAll('.preset-item').forEach(btn=>{
+  btn.addEventListener('click', ()=> loadPreset(btn.dataset.preset));
+});
+document.getElementById('sampleName').addEventListener('input', e=>{
+  sampleName = e.target.value;
+});
+
+function renderRows(){
+  $tbody.innerHTML = '';
+  if(rows.length === 0){
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.innerHTML = `<div class="empty-hint">Enter your own taxa below — click <b>＋ add taxon</b> to start, or use <b>load example data</b> for a reference dataset.</div>`;
+    tr.appendChild(td);
+    $tbody.appendChild(tr);
+    return;
+  }
+  rows.forEach((r, i)=>{
+    const tr = document.createElement('tr');
+    const tdT = document.createElement('td');
+    tdT.style.position='relative'; // needed so the dropdown anchors correctly
+    tdT.style.overflow='visible';
+    tdT.appendChild(buildTaxonCombo(i, r.taxon));
+
+    const tdO = document.createElement('td'); tdO.className='ept';
+    const sel = makeOrderSelect(r.order);
+    sel.onchange = e=>{ rows[i].order = e.target.value; compute(); };
+    tdO.appendChild(sel);
+
+    const tdQ = document.createElement('td'); tdQ.className='num qty';
+    const inQ = document.createElement('input');
+    inQ.type='number'; inQ.min='0'; inQ.value = r.count;
+    inQ.oninput = e=>{ rows[i].count = Number(e.target.value)||0; compute(); };
+    tdQ.appendChild(inQ);
+
+    const tdD = document.createElement('td'); tdD.className='del';
+    const del = document.createElement('button');
+    del.className='del-btn'; del.textContent='✕'; del.title='remove';
+    del.onclick = ()=>{ rows.splice(i,1); renderRows(); compute(); };
+    tdD.appendChild(del);
+
+    tr.append(tdT, tdO, tdQ, tdD);
+    $tbody.appendChild(tr);
+  });
+}
+
+function computeMetrics(rs){
+  const valid = rs.filter(r => r.taxon.trim() && r.count > 0);
+  const N = valid.reduce((s,r)=>s+r.count, 0);
+  const S = valid.length;
+  const eptRows = valid.filter(r => EPT_ORDERS.includes(r.order));
+  const eptN = eptRows.reduce((s,r)=>s+r.count, 0);
+  const pctEPT = N>0 ? (eptN/N)*100 : 0;
+  let H = 0;
+  if(N>0) valid.forEach(r=>{ const p = r.count/N; if(p>0) H += p * Math.log(p); });
+  H = -H;
+  return {valid, N, S, eptRows, eptN, pctEPT, H};
+}
+
+function compute(){
+  const m = computeMetrics(rows);
+  document.getElementById('m-s').innerHTML   = m.S===0 ? '—' : m.S;
+  document.getElementById('m-ept').innerHTML = m.N===0 ? '—' : `${m.pctEPT.toFixed(1)}<sub>%</sub>`;
+  document.getElementById('m-h').innerHTML   = m.N===0 ? '—' : m.H.toFixed(3);
+
+  const $v = document.getElementById('verdict');
+  if(m.N===0){
+    $v.innerHTML = 'Add at least one taxon to see results.';
+  } else {
+    let cond, story;
+    if(m.pctEPT >= 40 && m.H >= 2.5){
+      cond = 'a healthy, well-balanced community';
+      story = 'Sensitive EPT taxa make up a large share, and individuals are spread across many taxa rather than dominated by one.';
+    } else if(m.pctEPT >= 20 || m.H >= 2.0){
+      cond = 'a moderately diverse community';
+      story = 'Some sensitive taxa are present, but tolerant groups (often midges or worms) hold a noticeable share of the total.';
+    } else {
+      cond = 'a community under stress';
+      story = 'EPT taxa are scarce and a few tolerant taxa dominate the count — a pattern often seen in degraded urban or polluted streams.';
+    }
+    $v.innerHTML = `With <strong>S = ${m.S}</strong>, <strong>%EPT = ${m.pctEPT.toFixed(1)}%</strong>, and <strong>H′ = ${m.H.toFixed(2)}</strong>, this looks like ${cond}. ${story}`;
+  }
+
+  renderStepsS(m); renderStepsEPT(m); renderStepsH(m); renderBars(m);
+  drawCharts();
+}
+
+function renderStepsS(m){
+  const el = document.getElementById('pane-s');
+  if(!m.valid.length){ el.innerHTML = '<p style="color:#888;font-style:italic">No data yet.</p>'; return; }
+  el.innerHTML = `
+    <p style="margin:0 0 8px"><b>Taxa richness</b> is just a count — one row per distinct taxon in the sample.</p>
+    <div class="formula">S = number of distinct taxa</div>
+    <div class="calc-row">${m.valid.map(r=>r.taxon).join('  ·  ')}</div>
+    <div class="calc-row tot">S = ${m.S}</div>`;
+}
+function renderStepsEPT(m){
+  const el = document.getElementById('pane-ept');
+  if(!m.valid.length){ el.innerHTML = '<p style="color:#888;font-style:italic">No data yet.</p>'; return; }
+  el.innerHTML = `
+    <p style="margin:0 0 8px"><b>%EPT</b> = the share of all <em>individuals</em> that belong to Ephemeroptera, Plecoptera, or Trichoptera (mayflies, stoneflies, caddisflies). These orders are pollution-sensitive.</p>
+    <div class="formula">%EPT = (Σ EPT counts ÷ N) × 100</div>
+    <div class="calc-row">EPT individuals: ${m.eptRows.length ? m.eptRows.map(r=>`${r.taxon} (${r.count})`).join(' + ') : '—'} = <b>${m.eptN}</b></div>
+    <div class="calc-row">Total individuals N = ${m.valid.map(r=>r.count).join(' + ')} = <b>${m.N}</b></div>
+    <div class="calc-row tot">%EPT = (${m.eptN} ÷ ${m.N}) × 100 = ${m.pctEPT.toFixed(2)}%</div>`;
+}
+function renderStepsH(m){
+  const el = document.getElementById('pane-h');
+  if(!m.valid.length){ el.innerHTML = '<p style="color:#888;font-style:italic">No data yet.</p>'; return; }
+  let table = `<table style="width:100%;font-size:11.5px;font-family:'JetBrains Mono',monospace;border-collapse:collapse;margin-top:6px">
+    <thead><tr style="background:var(--ink);color:var(--paper)"><th style="text-align:left;padding:5px 8px">taxon</th><th style="padding:5px 8px;text-align:right">count</th><th style="padding:5px 8px;text-align:right">pᵢ</th><th style="padding:5px 8px;text-align:right">ln pᵢ</th><th style="padding:5px 8px;text-align:right">pᵢ·ln pᵢ</th></tr></thead><tbody>`;
+  let sum = 0;
+  m.valid.forEach(r=>{
+    const p = r.count/m.N;
+    const lnp = Math.log(p);
+    const term = p*lnp;
+    sum += term;
+    table += `<tr style="border-bottom:1px dotted #00000022"><td style="padding:4px 8px">${r.taxon}</td><td style="padding:4px 8px;text-align:right">${r.count}</td><td style="padding:4px 8px;text-align:right">${p.toFixed(3)}</td><td style="padding:4px 8px;text-align:right">${lnp.toFixed(3)}</td><td style="padding:4px 8px;text-align:right">${term.toFixed(3)}</td></tr>`;
+  });
+  table += `<tr style="background:var(--paper-2);font-weight:600"><td colspan="4" style="padding:5px 8px;text-align:right">Σ pᵢ·ln pᵢ =</td><td style="padding:5px 8px;text-align:right">${sum.toFixed(3)}</td></tr></tbody></table>`;
+  el.innerHTML = `
+    <p style="margin:0 0 6px"><b>Shannon's H′</b> rewards both richness <em>and</em> evenness.</p>
+    <div class="formula">H′ = −Σ (pᵢ × ln pᵢ),  pᵢ = count ÷ N</div>
+    ${table}
+    <div class="calc-row tot" style="margin-top:8px">H′ = −(${sum.toFixed(3)}) = <b>${m.H.toFixed(3)}</b></div>
+    <p style="margin-top:8px;font-size:12px;color:#555;font-style:italic">Typical range: 0 (one taxon dominates) to ~4–5 (many taxa, even abundance).</p>`;
+}
+function renderBars(m){
+  const $b = document.getElementById('bars');
+  if(!m.valid.length){ $b.innerHTML = ''; return; }
+  const sorted = [...m.valid].sort((a,b)=>b.count-a.count);
+  const maxP = sorted[0].count/m.N;
+  $b.innerHTML = sorted.map(r=>{
+    const p = r.count/m.N;
+    const w = (p/maxP)*100;
+    const isEpt = EPT_ORDERS.includes(r.order);
+    return `<div class="bar-row">
+      <div class="name" title="${r.taxon}">${r.taxon}</div>
+      <div class="bar-track"><div class="bar-fill ${isEpt?'ept':''}" style="width:${w}%"></div></div>
+      <div class="pct">${(p*100).toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- CHARTS (driven by saved samples + current working sample) ---------- */
+function escapeXml(s){return String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}
+
+// Returns an array of {name, S, pctEPT, H, N, color, isCurrent}
+function getChartSamples(){
+  const list = savedSamples.map((s,i)=>({
+    name: s.name, S: s.S, pctEPT: s.pctEPT, H: s.H, N: s.N,
+    color: colorFor(i), isCurrent: false
+  }));
+  // Add the current working sample if it has data and isn't already saved
+  const cur = computeMetrics(rows);
+  if(cur.N > 0){
+    const curName = (sampleName || '').trim() || '(current — unsaved)';
+    list.push({
+      name: curName + (sampleName.trim() ? ' (current)' : ''),
+      S: cur.S, pctEPT: cur.pctEPT, H: cur.H, N: cur.N,
+      color: colorFor(list.length), isCurrent: true
+    });
+  }
+  return list;
+}
+
+function emptyChart(message){
+  return `<div class="chart-empty">${message}</div>`;
+}
+
+// CHART 1: Grouped bars — S, %EPT, H' for each sample
+function chartMetrics(){
+  const data = getChartSamples();
+  if(data.length === 0){
+    return emptyChart(`<b>No samples to chart yet.</b><br>Enter taxa above and click "📌 save to charts" to build up a comparison.`);
+  }
+  const W = 820, H = 380, padL = 70, padR = 70, padT = 30, padB = 90;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const groups = data.length;
+  const groupW = innerW / groups;
+  const barW = Math.min(groupW / 4.5, 32);
+
+  // dynamic Y maxes
+  const sMax = Math.max(10, Math.ceil(Math.max(...data.map(d=>d.S)) / 5) * 5);
+  const eptMax = 100;
+  const hMax = 4;
+
+  const yL = v => padT + innerH - (v/sMax) * innerH;
+  const yR_ept = v => padT + innerH - (v/eptMax) * innerH;
+  const yR_h = v => padT + innerH - (v/hMax) * innerH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:'JetBrains Mono',monospace;font-size:10px">`;
+
+  for(let i=0;i<=5;i++){
+    const y = padT + (innerH/5)*i;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1a242122" stroke-width=".5"/>`;
+  }
+  svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+innerH}" stroke="#1a2421" stroke-width="1.2"/>`;
+  svg += `<line x1="${padL}" y1="${padT+innerH}" x2="${W-padR}" y2="${padT+innerH}" stroke="#1a2421" stroke-width="1.2"/>`;
+  svg += `<line x1="${W-padR}" y1="${padT}" x2="${W-padR}" y2="${padT+innerH}" stroke="#1a2421" stroke-width="1.2"/>`;
+
+  // Left axis (S)
+  for(let i=0;i<=5;i++){
+    const v = (sMax/5)*i;
+    const y = padT + innerH - (i*innerH/5);
+    svg += `<text x="${padL-8}" y="${y+3}" text-anchor="end" fill="#1a2421" font-size="10">${v.toFixed(0)}</text>`;
+  }
+  svg += `<text transform="translate(18 ${padT+innerH/2}) rotate(-90)" text-anchor="middle" fill="#3d5a3d" font-weight="600" font-size="11">S (richness)</text>`;
+
+  // Right axis (%EPT 0–100)
+  for(let i=0;i<=5;i++){
+    const v = (eptMax/5)*i;
+    const y = padT + innerH - (i*innerH/5);
+    svg += `<text x="${W-padR+8}" y="${y+3}" text-anchor="start" fill="#1a2421" font-size="10">${v}</text>`;
+  }
+  svg += `<text transform="translate(${W-12} ${padT+innerH/2}) rotate(90)" text-anchor="middle" fill="#a4451a" font-weight="600" font-size="11">%EPT  /  H′ (×25)</text>`;
+
+  data.forEach((d,i)=>{
+    const x0 = padL + groupW*i + groupW/2 - barW*1.5;
+    // S (green)
+    svg += `<rect x="${x0}" y="${yL(d.S)}" width="${barW}" height="${innerH-(yL(d.S)-padT)}" fill="#3d5a3d"/>`;
+    svg += `<text x="${x0+barW/2}" y="${yL(d.S)-4}" text-anchor="middle" font-size="9" fill="#1a2421">${d.S}</text>`;
+    // %EPT (rust)
+    svg += `<rect x="${x0+barW+2}" y="${yR_ept(d.pctEPT)}" width="${barW}" height="${innerH-(yR_ept(d.pctEPT)-padT)}" fill="#a4451a"/>`;
+    svg += `<text x="${x0+barW+2+barW/2}" y="${yR_ept(d.pctEPT)-4}" text-anchor="middle" font-size="9" fill="#1a2421">${d.pctEPT.toFixed(0)}%</text>`;
+    // H' (water)
+    svg += `<rect x="${x0+2*(barW+2)}" y="${yR_h(d.H)}" width="${barW}" height="${innerH-(yR_h(d.H)-padT)}" fill="#2c5a6b"/>`;
+    svg += `<text x="${x0+2*(barW+2)+barW/2}" y="${yR_h(d.H)-4}" text-anchor="middle" font-size="9" fill="#1a2421">${d.H.toFixed(2)}</text>`;
+
+    // sample label
+    const cx = padL + groupW*i + groupW/2;
+    const labelClean = d.name.length > 18 ? d.name.slice(0,16)+'…' : d.name;
+    svg += `<g transform="translate(${cx} ${padT+innerH+12})">
+      <text text-anchor="end" transform="rotate(-30)" fill="#1a2421" font-size="10" ${d.isCurrent?'font-style="italic"':''}>${escapeXml(labelClean)}</text>
+    </g>`;
+    svg += `<text x="${cx}" y="${padT+innerH+62}" text-anchor="middle" fill="#666" font-size="8" font-style="italic">N = ${d.N}</text>`;
+  });
+
+  // legend
+  const lg = [
+    {c:'#3d5a3d', t:'S (richness)'},
+    {c:'#a4451a', t:'%EPT'},
+    {c:'#2c5a6b', t:'H′ (Shannon)'},
+  ];
+  let lx = padL;
+  lg.forEach(item=>{
+    svg += `<rect x="${lx}" y="${H-22}" width="12" height="12" fill="${item.c}"/>`;
+    svg += `<text x="${lx+18}" y="${H-12}" fill="#1a2421" font-size="10">${item.t}</text>`;
+    lx += 130;
+  });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// CHART 2: Composition pie/donut for the current working sample
+function chartComposition(){
+  const m = computeMetrics(rows);
+  if(m.N === 0){
+    return emptyChart(`<b>No data in the current sample.</b><br>Add taxa above to see how they're distributed.`);
+  }
+  const W = 820, H = 360, cx = 220, cy = 180, r = 130, ir = 60;
+  // Sort taxa by count desc
+  const sorted = [...m.valid].sort((a,b)=>b.count-a.count);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:'JetBrains Mono',monospace;font-size:10px">`;
+
+  // Build wedges
+  let angle = -Math.PI/2;
+  const wedges = sorted.map((r0, i)=>{
+    const frac = r0.count / m.N;
+    const start = angle;
+    const end = angle + frac * Math.PI * 2;
+    angle = end;
+    return {...r0, frac, start, end, color: colorFor(i)};
+  });
+
+  function arcPath(cx, cy, r, ir, start, end){
+    const large = (end-start) > Math.PI ? 1 : 0;
+    const x1 = cx + Math.cos(start)*r,  y1 = cy + Math.sin(start)*r;
+    const x2 = cx + Math.cos(end)*r,    y2 = cy + Math.sin(end)*r;
+    const x3 = cx + Math.cos(end)*ir,   y3 = cy + Math.sin(end)*ir;
+    const x4 = cx + Math.cos(start)*ir, y4 = cy + Math.sin(start)*ir;
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${ir} ${ir} 0 ${large} 0 ${x4} ${y4} Z`;
+  }
+
+  wedges.forEach(w=>{
+    const isEpt = EPT_ORDERS.includes(w.order);
+    svg += `<path d="${arcPath(cx,cy,r,ir,w.start,w.end)}" fill="${w.color}" stroke="${isEpt?'#a4451a':'#1a2421'}" stroke-width="${isEpt?2:0.6}"/>`;
+  });
+
+  // Center label
+  svg += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="14" fill="#1a2421">N = ${m.N}</text>`;
+  svg += `<text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="10" fill="#666">${m.S} taxa</text>`;
+
+  // Legend on the right
+  const lx0 = 400, ly0 = 30, lh = 16, maxRows = 18;
+  svg += `<text x="${lx0}" y="${ly0-8}" font-family="Fraunces,serif" font-style="italic" font-size="13" fill="#1a2421">Composition by taxon</text>`;
+  wedges.slice(0, maxRows).forEach((w,i)=>{
+    const y = ly0 + i*lh;
+    const isEpt = EPT_ORDERS.includes(w.order);
+    svg += `<rect x="${lx0}" y="${y}" width="11" height="11" fill="${w.color}" stroke="${isEpt?'#a4451a':'none'}" stroke-width="1.5"/>`;
+    const name = w.taxon.length > 28 ? w.taxon.slice(0,26)+'…' : w.taxon;
+    svg += `<text x="${lx0+18}" y="${y+9}" font-size="10" fill="#1a2421">${escapeXml(name)}${isEpt?' ★':''}</text>`;
+    svg += `<text x="${W-30}" y="${y+9}" text-anchor="end" font-size="10" fill="#666">${(w.frac*100).toFixed(1)}%</text>`;
+  });
+  if(wedges.length > maxRows){
+    svg += `<text x="${lx0}" y="${ly0 + maxRows*lh + 6}" font-size="9.5" fill="#999" font-style="italic">+ ${wedges.length-maxRows} more taxa</text>`;
+  }
+  svg += `<text x="${lx0}" y="${H-20}" font-size="9" fill="#a4451a" font-style="italic">★ EPT taxa (rust outline on wedge)</text>`;
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// CHART 3: H' vs S scatter with health zones
+function chartHvsS(){
+  const data = getChartSamples();
+  if(data.length === 0){
+    return emptyChart(`<b>No samples to chart yet.</b><br>Save samples to see how they compare on the diversity-vs-richness landscape.`);
+  }
+  const W = 820, H = 360, padL = 60, padR = 30, padT = 30, padB = 60;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const xMax = Math.max(20, Math.ceil(Math.max(...data.map(d=>d.S)) / 10) * 10);
+  const yMax = 4;
+  const x = v => padL + (v/xMax)*innerW;
+  const y = v => padT + innerH - (v/yMax)*innerH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:'JetBrains Mono',monospace;font-size:10px">`;
+  for(let i=0;i<=8;i++){
+    const yy = padT + (innerH/8)*i;
+    svg += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="#1a242122" stroke-width=".5"/>`;
+  }
+  for(let i=0;i<=7;i++){
+    const xx = padL + (innerW/7)*i;
+    svg += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT+innerH}" stroke="#1a242122" stroke-width=".5"/>`;
+  }
+  svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+innerH}" stroke="#1a2421" stroke-width="1.2"/>`;
+  svg += `<line x1="${padL}" y1="${padT+innerH}" x2="${W-padR}" y2="${padT+innerH}" stroke="#1a2421" stroke-width="1.2"/>`;
+
+  for(let i=0;i<=8;i++){
+    const v = (yMax/8)*i;
+    const yy = padT + innerH - (i*innerH/8);
+    svg += `<text x="${padL-8}" y="${yy+3}" text-anchor="end" fill="#1a2421" font-size="10">${v.toFixed(1)}</text>`;
+  }
+  svg += `<text transform="translate(18 ${padT+innerH/2}) rotate(-90)" text-anchor="middle" fill="#2c5a6b" font-weight="600" font-size="11">H′ (Shannon)</text>`;
+  for(let i=0;i<=7;i++){
+    const v = (xMax/7)*i;
+    const xx = padL + (innerW/7)*i;
+    svg += `<text x="${xx}" y="${padT+innerH+14}" text-anchor="middle" fill="#1a2421" font-size="10">${v.toFixed(0)}</text>`;
+  }
+  svg += `<text x="${padL+innerW/2}" y="${H-14}" text-anchor="middle" fill="#3d5a3d" font-weight="600" font-size="11">S (taxa richness)</text>`;
+
+  // condition zones
+  svg += `<rect x="${padL}" y="${y(yMax)}" width="${innerW}" height="${y(0)-y(2)}" fill="#a4451a08"/>`;
+  svg += `<rect x="${padL}" y="${y(2.5)}" width="${innerW}" height="${y(2)-y(2.5)}" fill="#b88a2a10"/>`;
+  svg += `<rect x="${padL}" y="${padT}" width="${innerW}" height="${y(2.5)-padT}" fill="#3d5a3d10"/>`;
+  svg += `<text x="${padL+10}" y="${y(3.6)}" fill="#3d5a3d" font-size="10" font-style="italic" font-weight="600">healthy</text>`;
+  svg += `<text x="${padL+10}" y="${y(2.25)}" fill="#b88a2a" font-size="10" font-style="italic" font-weight="600">moderate</text>`;
+  svg += `<text x="${padL+10}" y="${y(1)}" fill="#a4451a" font-size="10" font-style="italic" font-weight="600">stressed</text>`;
+
+  data.forEach(d=>{
+    svg += `<circle cx="${x(d.S)}" cy="${y(d.H)}" r="${d.isCurrent?9:7}" fill="${d.color}" stroke="#1a2421" stroke-width="${d.isCurrent?2:1}" ${d.isCurrent?'stroke-dasharray="3 2"':''}/>`;
+    const labelName = d.name.length > 22 ? d.name.slice(0,20)+'…' : d.name;
+    svg += `<text x="${x(d.S)+12}" y="${y(d.H)+4}" fill="#1a2421" font-size="9" ${d.isCurrent?'font-style="italic"':''}>${escapeXml(labelName)}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function drawCharts(){
+  document.getElementById('chart-metrics').innerHTML = chartMetrics();
+  document.getElementById('chart-composition').innerHTML = chartComposition();
+  document.getElementById('chart-h').innerHTML = chartHvsS();
+}
+const chartCaptions = {
+  metrics:'All three community metrics shown side-by-side for each sample. Use "📌 save to charts" to build up a comparison set. The currently-active sample is shown in italics.',
+  composition:'Donut chart of the current working sample, showing each taxon\'s share of total individuals. EPT taxa are outlined in rust.',
+  h:'Shannon diversity (H′) versus taxa richness (S) for all saved and current samples. Background bands show interpretive zones — high in both means a healthy, evenly-distributed community. The current working sample is shown with a dashed outline.',
+};
+document.querySelectorAll('.chart-tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.chart-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.chart-pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('chart-'+t.dataset.chart).classList.add('active');
+    document.getElementById('chartCaption').textContent = chartCaptions[t.dataset.chart];
+  };
+});
+document.getElementById('chartCaption').textContent = chartCaptions.metrics;
+
+// Reference section tabs
+document.querySelectorAll('.ref-tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.ref-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.ref-pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('ref-'+t.dataset.ref).classList.add('active');
+  };
+});
+
+// Save / unsave sample wiring
+function renderSavedList(){
+  const $list = document.getElementById('savedList');
+  const $count = document.getElementById('savedCount');
+  if(savedSamples.length === 0){
+    $list.innerHTML = `<span class="saved-empty">Save the current sample to compare it on the charts below.</span>`;
+    $count.textContent = 'none yet';
+    return;
+  }
+  $count.textContent = `${savedSamples.length} sample${savedSamples.length===1?'':'s'}`;
+  $list.innerHTML = savedSamples.map((s,i)=>`
+    <span class="saved-chip" style="border-left:4px solid ${colorFor(i)}">
+      ${escapeXml(s.name)} <span style="color:#888">· N=${s.N}</span>
+      <span class="x" data-idx="${i}" title="remove">✕</span>
+    </span>
+  `).join('');
+  $list.querySelectorAll('.x').forEach(x=>{
+    x.onclick = ()=>{
+      const idx = +x.dataset.idx;
+      savedSamples.splice(idx, 1);
+      renderSavedList();
+      drawCharts();
+    };
+  });
+}
+
+document.getElementById('saveSample').onclick = ()=>{
+  const m = computeMetrics(rows);
+  if(m.N === 0){
+    alert('Add some taxa with counts before saving.');
+    return;
+  }
+  let name = (sampleName || '').trim();
+  if(!name){
+    name = prompt('Name this sample:', `Sample ${savedSamples.length + 1}`);
+    if(name === null) return; // canceled
+    name = name.trim() || `Sample ${savedSamples.length + 1}`;
+    sampleName = name;
+    document.getElementById('sampleName').value = name;
+  }
+  // If a sample with this name already exists, update it
+  const existing = savedSamples.findIndex(s => s.name === name);
+  const entry = { name, S:m.S, pctEPT:m.pctEPT, H:m.H, N:m.N, taxa: m.valid.map(r=>({...r})) };
+  if(existing >= 0){
+    savedSamples[existing] = entry;
+  } else {
+    savedSamples.push(entry);
+  }
+  renderSavedList();
+  drawCharts();
+};
+
+// Step tabs
+document.querySelectorAll('.step-tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.step-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('pane-'+t.dataset.tab).classList.add('active');
+  };
+});
+
+// Buttons
+document.getElementById('addRow').onclick = ()=>{
+  rows.push({taxon:'', order:'Diptera', count:0});
+  renderRows(); compute();
+  // focus the new taxon field
+  const inputs = $tbody.querySelectorAll('input[type="text"]');
+  if(inputs.length) inputs[inputs.length-1].focus();
+};
+document.getElementById('clearAll').onclick = ()=>{
+  if(hasUserData()){
+    if(!confirm('Clear all taxa from the table?')) return;
+  }
+  rows = []; renderRows(); compute();
+};
+
+/* ---------- DOWNLOAD .XLSX ---------- */
+document.getElementById('downloadXlsx').onclick = ()=>{
+  const wb = XLSX.utils.book_new();
+  const m = computeMetrics(rows);
+
+  // Sheet 1: Summary
+  const displayName = (sampleName || '').trim() || '(unnamed sample)';
+  const summary = [
+    ['Benthtrics 1.0 — Summary Report'],
+    ['Generated', new Date().toLocaleString()],
+    ['Sample name', displayName],
+    [],
+    ['Metric', 'Value', 'Notes'],
+    ['S (Taxa Richness)', m.S, 'Number of distinct taxa in the sample'],
+    ['N (Total individuals)', m.N, 'Sum of all counts'],
+    ['EPT individuals', m.eptN, 'Ephemeroptera + Plecoptera + Trichoptera'],
+    ['%EPT', m.N>0 ? +(m.pctEPT.toFixed(2)) : 0, 'Percent of individuals in pollution-sensitive orders'],
+    ["H' (Shannon)", m.N>0 ? +(m.H.toFixed(3)) : 0, "−Σ(pᵢ × ln pᵢ)"],
+    [],
+    ['Verdict', document.getElementById('verdict').textContent, ''],
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(summary);
+  ws1['!cols'] = [{wch:24},{wch:60},{wch:50}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+  // Sheet 2: Taxa Data
+  const taxaHeader = ['Taxon','Order','EPT?','Count','pᵢ','ln(pᵢ)','pᵢ × ln(pᵢ)'];
+  const taxaRows = m.valid.map(r=>{
+    const p = m.N>0 ? r.count/m.N : 0;
+    const lnp = p>0 ? Math.log(p) : 0;
+    return [r.taxon, r.order, EPT_ORDERS.includes(r.order)?'Yes':'No',
+            r.count, +p.toFixed(4), +lnp.toFixed(4), +(p*lnp).toFixed(4)];
+  });
+  const taxa = [taxaHeader, ...taxaRows];
+  if(m.valid.length){
+    taxa.push(['TOTALS','','', m.N, 1, '', +(-m.H).toFixed(4)]);
+  }
+  const ws2 = XLSX.utils.aoa_to_sheet(taxa);
+  ws2['!cols'] = [{wch:24},{wch:18},{wch:8},{wch:10},{wch:10},{wch:10},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Taxa Data');
+
+  // Sheet 3: Saved Samples (from this session)
+  if(savedSamples.length > 0){
+    const refHeader = ['Sample name','S','%EPT','H\'','N (total individuals)'];
+    const refRows = savedSamples.map(s => [s.name, s.S, +s.pctEPT.toFixed(2), +s.H.toFixed(3), s.N]);
+    const ref = [['Saved Samples — this session'],[],refHeader,...refRows];
+    const ws3 = XLSX.utils.aoa_to_sheet(ref);
+    ws3['!cols'] = [{wch:30},{wch:8},{wch:10},{wch:10},{wch:18}];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Saved Samples');
+  }
+
+  const safeName = ((sampleName || '').trim() || 'sample').replace(/[^A-Za-z0-9_\-]+/g,'_').slice(0,40);
+  const fname = `Benthtrics_Summary_${safeName}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+};
+
+/* ---------- T&C ---------- */
+const $modalBg = document.getElementById('modalBg');
+const $agreeBox = document.getElementById('agreeBox');
+const $agreeBtn = document.getElementById('agreeBtn');
+$agreeBox.addEventListener('change', ()=>{
+  $agreeBtn.disabled = !$agreeBox.checked;
+  $agreeBtn.style.opacity = $agreeBox.checked ? '1' : '.5';
+});
+$agreeBtn.addEventListener('click', ()=>{
+  $modalBg.classList.add('hidden');
+});
+document.getElementById('reopenTC').addEventListener('click', ()=>{
+  $modalBg.classList.remove('hidden');
+});
+
+// init — start with an empty workspace, ready for user input
+rows = [];
+sampleName = '';
+renderRows(); compute();
+renderSavedList();
+</script>
+</body>
+</html>
